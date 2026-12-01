@@ -44,6 +44,12 @@ final class SectionsTest extends AbstractUnitTestCase
         $this->assertArrayNotHasKey('project_id', $this->queryOf($this->lastRequest()));
     }
 
+    public function testGetAllSectionsRejectsTraversalIdWithoutSending(): void
+    {
+        $this->assertFalse($this->createClient()->getAllSections('123/../../projects/555'));
+        $this->assertCount(0, $this->history);
+    }
+
     public function testCreateSectionPassesDescription(): void
     {
         $this->queue(new Response(200, [], '{"id":"s1","name":"x"}'));

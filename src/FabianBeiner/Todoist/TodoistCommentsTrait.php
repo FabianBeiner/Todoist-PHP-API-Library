@@ -129,7 +129,7 @@ trait TodoistCommentsTrait
             throw new \InvalidArgumentException(sprintf('Invalid comment type "%s".', $commentType));
         }
 
-        if (! $this->validateId($typeId) || ! strlen($comment)) {
+        if (! $this->validateId($typeId) || trim($comment) === '') {
             return false;
         }
 
@@ -180,7 +180,7 @@ trait TodoistCommentsTrait
      */
     public function updateComment(string $commentId, string $content): bool|array
     {
-        if (! strlen($content) || ! $this->validateId($commentId)) {
+        if (trim($content) === '' || ! $this->validateId($commentId)) {
             return false;
         }
 

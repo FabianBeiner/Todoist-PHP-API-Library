@@ -2,6 +2,13 @@
 
 Notable changes to the Todoist PHP client.
 
+## Unreleased
+
+### Fixed
+
+- Whitespace-only task content, comment text, project names, label names, and section names are rejected locally with `false` instead of being sent as empty strings.
+- `getAllSections()` validates a non-empty project ID and returns `false` for invalid values before sending a request.
+
 ## 3.0.1 - 2026-12-01
 
 ### Changed

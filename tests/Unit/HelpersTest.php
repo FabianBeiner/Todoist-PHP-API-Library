@@ -6,6 +6,7 @@ namespace FabianBeiner\Todoist\Tests\Unit;
 
 use FabianBeiner\Todoist\TodoistException;
 use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class HelpersTest extends AbstractUnitTestCase
 {
@@ -192,5 +193,30 @@ final class HelpersTest extends AbstractUnitTestCase
         } catch (TodoistException $exception) {
             $this->assertLessThanOrEqual(303, strlen($exception->getMessage()));
         }
+    }
+
+    #[DataProvider('blankRequiredInputs')]
+    public function testBlankRequiredInputReturnsFalseWithoutSending(string $method, array $arguments): void
+    {
+        $client = $this->createClient();
+
+        $this->assertFalse($client->{$method}(...$arguments));
+        $this->assertCount(0, $this->history);
+    }
+
+    public static function blankRequiredInputs(): array
+    {
+        return [
+            'createTask' => ['createTask', ['   ']],
+            'createComment' => ['createComment', ['task', 't1', '   ']],
+            'updateComment' => ['updateComment', ['c1', '   ']],
+            'createProject' => ['createProject', ['   ']],
+            'createLabel' => ['createLabel', ['   ']],
+            'renameSharedLabels name' => ['renameSharedLabels', ['   ', 'new']],
+            'renameSharedLabels new name' => ['renameSharedLabels', ['old', '   ']],
+            'removeSharedLabels' => ['removeSharedLabels', ['   ']],
+            'createSection' => ['createSection', ['   ', 'p1']],
+            'updateSection' => ['updateSection', ['s1', '   ']],
+        ];
     }
 }

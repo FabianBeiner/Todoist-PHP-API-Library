@@ -46,7 +46,7 @@ trait TodoistProjectsTrait
      */
     public function createProject(string $projectName, array $optionalParameters = []): bool|array
     {
-        if (! strlen($projectName)) {
+        if (trim($projectName) === '') {
             return false;
         }
 

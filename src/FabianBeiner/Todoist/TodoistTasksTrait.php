@@ -73,7 +73,7 @@ trait TodoistTasksTrait
      */
     public function createTask(string $content, array $optionalParameters = []): bool|array
     {
-        if (! strlen($content)) {
+        if (trim($content) === '') {
             return false;
         }
 

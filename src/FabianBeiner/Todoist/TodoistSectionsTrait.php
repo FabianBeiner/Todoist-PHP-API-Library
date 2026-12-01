@@ -25,10 +25,14 @@ trait TodoistSectionsTrait
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
-     * @return array|bool An array containing all user sections.
+     * @return array|bool An array containing all user sections, or false if the ID is invalid.
      */
     public function getAllSections(?string $projectId = null): bool|array
     {
+        if ($projectId !== null && $projectId !== '' && ! $this->validateId($projectId)) {
+            return false;
+        }
+
         $query = ($projectId === null || $projectId === '') ? [] : ['project_id' => $projectId];
 
         return $this->getAllPages('sections', $query);
@@ -51,7 +55,7 @@ trait TodoistSectionsTrait
      */
     public function createSection(string $sectionName, string $projectId, array $optionalParameters = []): bool|array
     {
-        if (! strlen($sectionName) || ! $this->validateId($projectId)) {
+        if (trim($sectionName) === '' || ! $this->validateId($projectId)) {
             return false;
         }
 
@@ -103,7 +107,7 @@ trait TodoistSectionsTrait
      */
     public function updateSection(string $sectionId, string $newSectionName, array $optionalParameters = []): bool|array
     {
-        if (! strlen($newSectionName) || ! $this->validateId($sectionId)) {
+        if (trim($newSectionName) === '' || ! $this->validateId($sectionId)) {
             return false;
         }
 
