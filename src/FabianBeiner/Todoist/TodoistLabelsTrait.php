@@ -23,7 +23,7 @@ trait TodoistLabelsTrait
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
-     * @return array|bool An array containing all user labels, or false on failure.
+     * @return array|bool An array containing all user labels.
      */
     public function getAllLabels(): bool|array
     {
@@ -35,13 +35,14 @@ trait TodoistLabelsTrait
      *
      * @param string $labelName          The name of the label.
      * @param array  $optionalParameters Optional parameters, see
-     *                                   https://developer.todoist.com/api/v1/
+     *                                   https://developer.todoist.com/api/v1/ and the
+     *                                   create/update body table in docs/MIGRATION-3.0.md.
      *
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Exception
      *
-     * @return array|bool An array containing the values of the new label, or false on failure.
+     * @return array|bool An array containing the values of the new label, or false if the name is empty.
      */
     public function createLabel(string $labelName, array $optionalParameters = []): bool|array
     {
@@ -66,7 +67,7 @@ trait TodoistLabelsTrait
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
-     * @return array|bool An array containing the label data related to the given id, or false on failure.
+     * @return array|bool An array containing the label data related to the given id, or false if the ID is invalid.
      */
     public function getLabel(string $labelId): bool|array
     {
@@ -85,12 +86,14 @@ trait TodoistLabelsTrait
      *
      * @param string $labelId            The ID of the label.
      * @param array  $optionalParameters Optional parameters, see
-     *                                   https://developer.todoist.com/api/v1/
+     *                                   https://developer.todoist.com/api/v1/ and the
+     *                                   create/update body table in docs/MIGRATION-3.0.md.
      *
+     * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Exception
      *
-     * @return array|bool True on success, false on failure.
+     * @return array|bool An array containing the updated label, or false if the ID is invalid.
      */
     public function updateLabel(string $labelId, array $optionalParameters = []): bool|array
     {
@@ -109,9 +112,10 @@ trait TodoistLabelsTrait
      *
      * @param string $labelId The ID of the label.
      *
+     * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
-     * @return bool True on success, false on failure.
+     * @return bool True on success, false if the ID is invalid.
      */
     public function deleteLabel(string $labelId): bool
     {
@@ -133,7 +137,7 @@ trait TodoistLabelsTrait
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
-     * @return array|bool An array containing all shared labels, or false on failure.
+     * @return array|bool An array containing all shared labels.
      */
     public function getAllSharedLabels(): bool|array
     {
@@ -146,10 +150,11 @@ trait TodoistLabelsTrait
      * @param string $sharedLabelName    The name of the existing label to rename.
      * @param string $newSharedLabelName The new name for the label.
      *
+     * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Exception
      *
-     * @return bool True on success, false on failure.
+     * @return bool True on success, false if a name is empty.
      */
     public function renameSharedLabels(string $sharedLabelName, string $newSharedLabelName): bool
     {
@@ -175,10 +180,11 @@ trait TodoistLabelsTrait
      *
      * @param string $sharedLabelName The name of the label to remove.
      *
+     * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Exception
      *
-     * @return bool True on success, false on failure.
+     * @return bool True on success, false if the name is empty.
      */
     public function removeSharedLabels(string $sharedLabelName): bool
     {

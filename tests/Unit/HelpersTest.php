@@ -112,6 +112,14 @@ final class HelpersTest extends AbstractUnitTestCase
         $this->createTestClient()->pages('tasks');
     }
 
+    public function testGetAllPagesThrowsOnMalformedResults(): void
+    {
+        $this->expectException(TodoistException::class);
+        $this->expectExceptionMessage('malformed');
+        $this->queue(new Response(200, [], '{"results":"bad","next_cursor":null}'));
+        $this->createTestClient()->pages('tasks');
+    }
+
     public function testValidateIdRejectsNullAndEmpty(): void
     {
         $client = $this->createTestClient();

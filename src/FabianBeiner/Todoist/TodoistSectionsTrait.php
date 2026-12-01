@@ -25,7 +25,7 @@ trait TodoistSectionsTrait
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
-     * @return array|bool An array containing all user sections, or false on failure.
+     * @return array|bool An array containing all user sections.
      */
     public function getAllSections(?string $projectId = null): bool|array
     {
@@ -40,13 +40,14 @@ trait TodoistSectionsTrait
      * @param string $sectionName        The name of the section.
      * @param string $projectId          The project ID this section should belong to.
      * @param array  $optionalParameters Optional parameters, see
-     *                                   https://developer.todoist.com/api/v1/
+     *                                   https://developer.todoist.com/api/v1/ and the
+     *                                   create/update body table in docs/MIGRATION-3.0.md.
      *
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Exception
      *
-     * @return array|bool An array containing the values of the new section, or false on failure.
+     * @return array|bool An array containing the values of the new section, or false if the name is empty or the project ID is invalid.
      */
     public function createSection(string $sectionName, string $projectId, array $optionalParameters = []): bool|array
     {
@@ -72,7 +73,7 @@ trait TodoistSectionsTrait
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
-     * @return array|bool An array containing the section data related to the given id, or false on failure.
+     * @return array|bool An array containing the section data related to the given id, or false if the ID is invalid.
      */
     public function getSection(string $sectionId): bool|array
     {
@@ -89,14 +90,16 @@ trait TodoistSectionsTrait
     /**
      * Updates the section for the given ID.
      *
-     * @param string $sectionId         The ID of the section.
-     * @param string $newSectionName    The new name of the section.
-     * @param array  $optionalParameters Optional parameters for the update.
+     * @param string $sectionId          The ID of the section.
+     * @param string $newSectionName     The new name of the section.
+     * @param array  $optionalParameters Optional parameters, see the create/update body table in
+     *                                   docs/MIGRATION-3.0.md.
      *
+     * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Exception
      *
-     * @return array|bool True on success, false on failure.
+     * @return array|bool An array containing the updated section, or false if the ID or the name is invalid.
      */
     public function updateSection(string $sectionId, string $newSectionName, array $optionalParameters = []): bool|array
     {
@@ -118,9 +121,10 @@ trait TodoistSectionsTrait
      *
      * @param string $sectionId The ID of the section.
      *
+     * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
-     * @return bool True on success, false on failure.
+     * @return bool True on success, false if the ID is invalid.
      */
     public function deleteSection(string $sectionId): bool
     {

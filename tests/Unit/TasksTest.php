@@ -24,6 +24,17 @@ final class TasksTest extends AbstractUnitTestCase
         $this->assertSame('c1', $this->queryOf($this->history[1]['request'])['cursor']);
     }
 
+    public function testGetAllTasksRemovesCallerLimitAndCursor(): void
+    {
+        $this->queue(new Response(200, [], '{"results":[],"next_cursor":null}'));
+
+        $this->createClient()->getAllTasks(['limit' => 5, 'cursor' => 'caller']);
+
+        $query = $this->queryOf($this->lastRequest());
+        $this->assertSame('200', $query['limit']);
+        $this->assertArrayNotHasKey('cursor', $query);
+    }
+
     public function testGetAllTasksPassesUnknownParameters(): void
     {
         $this->queue(new Response(200, [], '{"results":[],"next_cursor":null}'));
