@@ -2,12 +2,16 @@
 
 declare(strict_types=1);
 
-namespace FabianBeiner\Todoist\Tests\FabianBeiner\Todoist;
+namespace FabianBeiner\Todoist\Tests\Integration;
+
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Class TodoistCommentTest.
  */
-class TodoistCommentTest extends AbstractTodoistTestCase
+#[Group('integration')]
+class TodoistCommentTest extends AbstractIntegrationTestCase
 {
     private array $createdProjects = [];
     private array $createdTasks    = [];
@@ -76,13 +80,13 @@ class TodoistCommentTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateCommentForTask
      *
      * @param $commentId
      *
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateCommentForTask')]
     public function testGetComment($commentId)
     {
         $comment = self::$Todoist->getComment($commentId);
@@ -91,12 +95,12 @@ class TodoistCommentTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateCommentForTask
      *
      * @param $commentId
      *
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateCommentForTask')]
     public function testUpdateComment($commentId)
     {
         $commentNewContent = self::$testName . '-Renamed';
@@ -107,12 +111,12 @@ class TodoistCommentTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateCommentForTask
      *
      * @param $commentId
      *
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateCommentForTask')]
     public function testDeleteComment($commentId)
     {
         $success = self::$Todoist->deleteComment($commentId);

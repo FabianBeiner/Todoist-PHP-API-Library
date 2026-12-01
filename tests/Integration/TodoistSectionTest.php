@@ -2,12 +2,16 @@
 
 declare(strict_types=1);
 
-namespace FabianBeiner\Todoist\Tests\FabianBeiner\Todoist;
+namespace FabianBeiner\Todoist\Tests\Integration;
+
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Class TodoistSectionTest.
  */
-class TodoistSectionTest extends AbstractTodoistTestCase
+#[Group('integration')]
+class TodoistSectionTest extends AbstractIntegrationTestCase
 {
     /**
      * @throws \FabianBeiner\Todoist\TodoistException
@@ -26,27 +30,28 @@ class TodoistSectionTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateSection
      *
      * @param $sectionId
      *
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateSection')]
     public function testGetAllSections($sectionId)
     {
-        $allSections = self::$Todoist->getAllSections($sectionId);
-        $this->assertArrayHasKey('id', $allSections[0]);
+        $projectId = self::$Todoist->getAllProjects()[0]['id'];
+        $allSections = self::$Todoist->getAllSections($projectId);
+        $this->assertContains($sectionId, array_column($allSections, 'id'));
     }
 
     /**
-     * @depends testCreateSection
      *
      * @param $sectionId
      *
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateSection')]
     public function testGetSection($sectionId)
     {
         $section = self::$Todoist->getSection($sectionId);
@@ -55,12 +60,12 @@ class TodoistSectionTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateSection
      *
      * @param $sectionId
      *
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateSection')]
     public function testUpdateSection($sectionId)
     {
         $sectionNewName = self::$testName . '-Renamed';
@@ -71,12 +76,12 @@ class TodoistSectionTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateSection
      *
      * @param $sectionId
      *
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateSection')]
     public function testDeleteSection($sectionId)
     {
         $success = self::$Todoist->deleteSection($sectionId);

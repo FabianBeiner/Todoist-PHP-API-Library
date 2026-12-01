@@ -2,12 +2,16 @@
 
 declare(strict_types=1);
 
-namespace FabianBeiner\Todoist\Tests\FabianBeiner\Todoist;
+namespace FabianBeiner\Todoist\Tests\Integration;
+
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Class TodoistLabelTest.
  */
-class TodoistLabelTest extends AbstractTodoistTestCase
+#[Group('integration')]
+class TodoistLabelTest extends AbstractIntegrationTestCase
 {
     /**
      * @throws \FabianBeiner\Todoist\TodoistException
@@ -35,13 +39,13 @@ class TodoistLabelTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateLabel
      *
      * @param $labelId
      *
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateLabel')]
     public function testGetLabel($labelId)
     {
         $label = self::$Todoist->getLabel($labelId);
@@ -50,12 +54,12 @@ class TodoistLabelTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateLabel
      *
      * @param $labelId
      *
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateLabel')]
     public function testUpdateLabel($labelId)
     {
         $labelNewName = self::$testName . '-Renamed';
@@ -66,12 +70,12 @@ class TodoistLabelTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateLabel
      *
      * @param $labelId
      *
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateLabel')]
     public function testDeleteLabel($labelId)
     {
         $success = self::$Todoist->deleteLabel($labelId);
@@ -87,4 +91,17 @@ class TodoistLabelTest extends AbstractTodoistTestCase
         $allSharedLabels = self::$Todoist->getAllSharedLabels();
         $this->assertCount(0, $allSharedLabels);
     }
+    public function testRenameAndRemoveSharedLabels(): void
+    {
+        $sharedLabel = (string) getenv('TODOIST_SHARED_LABEL');
+        if ($sharedLabel === '') {
+            $this->markTestSkipped('Set TODOIST_SHARED_LABEL to run the shared-label live test.');
+        }
+
+        $newName = $sharedLabel . '-renamed-' . uniqid();
+
+        $this->assertTrue(self::$Todoist->renameSharedLabels($sharedLabel, $newName));
+        $this->assertTrue(self::$Todoist->removeSharedLabels($newName));
+    }
+
 }

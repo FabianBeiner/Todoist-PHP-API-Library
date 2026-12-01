@@ -2,15 +2,16 @@
 
 declare(strict_types=1);
 
-namespace FabianBeiner\Todoist\Tests\FabianBeiner\Todoist;
+namespace FabianBeiner\Todoist\Tests\Unit;
 
 use Exception;
 use FabianBeiner\Todoist\TodoistException;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Class TodoistExceptionTest.
  */
-class TodoistExceptionTest extends AbstractTodoistTestCase
+class TodoistExceptionTest extends TestCase
 {
     public function testInstantiation()
     {
