@@ -2,7 +2,7 @@
 
 Notable changes to the Todoist PHP client.
 
-## Unreleased
+## 3.0.1 - 2026-12-01
 
 ### Changed
 

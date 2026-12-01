@@ -7,7 +7,7 @@
  * @author  Fabian Beiner <fb@fabianbeiner.de>
  * @license https://opensource.org/licenses/MIT MIT
  *
- * @version 3.0.0 <2026-12-01>
+ * @version 3.0.1 <2026-12-01>
  *
  * @see     https://github.com/FabianBeiner/Todoist-PHP-API-Library
  */
