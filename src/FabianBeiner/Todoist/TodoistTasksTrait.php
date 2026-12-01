@@ -30,17 +30,31 @@ trait TodoistTasksTrait
      */
     public function getAllTasks(array $optionalParameters = []): bool|array
     {
-        if (count($optionalParameters)) {
-            $query = http_build_query($optionalParameters, null, '&', PHP_QUERY_RFC3986);
+        unset($optionalParameters['limit'], $optionalParameters['cursor']);
 
-            /** @var object $result Result of the GET request. */
-            $result = $this->get('tasks?' . $query);
-        } else {
-            /** @var object $result Result of the GET request. */
-            $result = $this->get('tasks');
+        if (array_key_exists('filter', $optionalParameters)) {
+            $filter = $optionalParameters['filter'];
+            unset($optionalParameters['filter']);
+
+            $unsupported = array_diff(array_keys($optionalParameters), ['lang']);
+            if ($unsupported !== []) {
+                throw new \InvalidArgumentException(sprintf(
+                    'Unsupported filter parameters: %s',
+                    implode(', ', $unsupported)
+                ));
+            }
+
+            $optionalParameters['query'] = $filter;
+            if (! array_key_exists('lang', $optionalParameters)) {
+                $optionalParameters['lang'] = $this->defaultInputLanguage;
+            }
+
+            return $this->getAllPages('tasks/filter', $optionalParameters);
         }
 
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        unset($optionalParameters['lang']);
+
+        return $this->getAllPages('tasks', $optionalParameters);
     }
 
     /**
@@ -62,31 +76,16 @@ trait TodoistTasksTrait
             return false;
         }
 
-        // Only allow valid optional parameters.
-        $validParameters    = [
-            'description',
-            'project_id',
-            'section_id',
-            'parent_id',
-            'order',
-            'labels',
-            'priority',
-            'due_string',
-            'due_date',
-            'due_datetime',
-            'due_lang',
-            'assignee_id',
-        ];
-        $filteredParameters = array_intersect_key($optionalParameters, array_flip($validParameters));
-
-        $postData = $this->preparePostData(
-            array_merge(['content' => $content], $filteredParameters)
-        );
+        $data = $optionalParameters;
+        if (isset($data['due_string']) && ! isset($data['due_lang'])) {
+            $data['due_lang'] = $this->defaultInputLanguage;
+        }
+        $data['content'] = $content;
 
         /** @var object $result Result of the POST request. */
-        $result = $this->post('tasks', $postData);
+        $result = $this->post('tasks', $this->preparePostData($data));
 
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->handleResponse($result);
     }
 
     /**
@@ -108,7 +107,7 @@ trait TodoistTasksTrait
         /** @var object $result Result of the GET request. */
         $result = $this->get('tasks/' . $taskId);
 
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->handleResponse($result);
     }
 
     /**
@@ -129,26 +128,15 @@ trait TodoistTasksTrait
             return false;
         }
 
-        // Only allow valid optional parameters.
-        $validParameters    = [
-            'content',
-            'description',
-            'labels',
-            'priority',
-            'due_string',
-            'due_date',
-            'due_datetime',
-            'due_lang',
-            'assignee_id',
-        ];
-        $filteredParameters = array_intersect_key($optionalParameters, array_flip($validParameters));
-
-        $data = $this->preparePostData($filteredParameters);
+        $data = $optionalParameters;
+        if (isset($data['due_string']) && ! isset($data['due_lang'])) {
+            $data['due_lang'] = $this->defaultInputLanguage;
+        }
 
         /** @var object $result Result of the POST request. */
-        $result = $this->post('tasks/' . $taskId, $data);
+        $result = $this->post('tasks/' . $taskId, $this->preparePostData($data));
 
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->handleResponse($result);
     }
 
     /**
@@ -169,7 +157,9 @@ trait TodoistTasksTrait
         /** @var object $result Result of the POST request. */
         $result = $this->post('tasks/' . $taskId . '/close');
 
-        return 204 === $result->getStatusCode();
+        $this->handleResponse($result);
+
+        return true;
     }
 
     /**
@@ -190,7 +180,9 @@ trait TodoistTasksTrait
         /** @var object $result Result of the POST request. */
         $result = $this->post('tasks/' . $taskId . '/reopen');
 
-        return 204 === $result->getStatusCode();
+        $this->handleResponse($result);
+
+        return true;
     }
 
     /**
@@ -211,6 +203,8 @@ trait TodoistTasksTrait
         /** @var object $result Result of the DELETE request. */
         $result = $this->delete('tasks/' . $taskId);
 
-        return 204 === $result->getStatusCode();
+        $this->handleResponse($result);
+
+        return true;
     }
 }
