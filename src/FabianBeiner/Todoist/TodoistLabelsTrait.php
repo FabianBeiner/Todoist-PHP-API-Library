@@ -27,10 +27,7 @@ trait TodoistLabelsTrait
      */
     public function getAllLabels(): bool|array
     {
-        /** @var object $result Result of the GET request. */
-        $result = $this->get('labels');
-
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->getAllPages('labels');
     }
 
     /**
@@ -52,20 +49,13 @@ trait TodoistLabelsTrait
             return false;
         }
 
-        // Only allow valid optional parameters.
-        $validParameters    = [
-            'order',
-            'color',
-            'is_favorite',
-        ];
-        $filteredParameters = array_intersect_key($optionalParameters, array_flip($validParameters));
-
-        $postData = $this->preparePostData(array_merge(['name' => $labelName], $filteredParameters));
+        $data = $optionalParameters;
+        $data['name'] = $labelName;
 
         /** @var object $result Result of the POST request. */
-        $result = $this->post('labels', $postData);
+        $result = $this->post('labels', $this->preparePostData($data));
 
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->handleResponse($result);
     }
 
     /**
@@ -87,7 +77,7 @@ trait TodoistLabelsTrait
         /** @var object $result Result of the GET request. */
         $result = $this->get('labels/' . $labelId);
 
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->handleResponse($result);
     }
 
     /**
@@ -108,21 +98,10 @@ trait TodoistLabelsTrait
             return false;
         }
 
-        // Only allow valid optional parameters.
-        $validParameters    = [
-            'name',
-            'order',
-            'color',
-            'is_favorite',
-        ];
-        $filteredParameters = array_intersect_key($optionalParameters, array_flip($validParameters));
-
-        $postData = $this->preparePostData($filteredParameters);
-
         /** @var object $result Result of the POST request. */
-        $result = $this->post('labels/' . $labelId, $postData);
+        $result = $this->post('labels/' . $labelId, $this->preparePostData($optionalParameters));
 
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->handleResponse($result);
     }
 
     /**
@@ -143,7 +122,9 @@ trait TodoistLabelsTrait
         /** @var object $result Result of the DELETE request. */
         $result = $this->delete('labels/' . $labelId);
 
-        return 204 === $result->getStatusCode();
+        $this->handleResponse($result);
+
+        return true;
     }
 
     /**
@@ -156,10 +137,7 @@ trait TodoistLabelsTrait
      */
     public function getAllSharedLabels(): bool|array
     {
-        /** @var object $result Result of the GET request. */
-        $result = $this->get('labels/shared');
-
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->getAllPages('labels/shared');
     }
 
     /**
@@ -180,14 +158,16 @@ trait TodoistLabelsTrait
         }
 
         $postData = $this->preparePostData([
-            'name'     => $sharedLabelName,
+            'name' => $sharedLabelName,
             'new_name' => $newSharedLabelName,
         ]);
 
         /** @var object $result Result of the POST request. */
         $result = $this->post('labels/shared/rename', $postData);
 
-        return 204 === $result->getStatusCode();
+        $this->handleResponse($result);
+
+        return true;
     }
 
     /**
@@ -211,6 +191,8 @@ trait TodoistLabelsTrait
         /** @var object $result Result of the POST request. */
         $result = $this->post('labels/shared/remove', $postData);
 
-        return 204 === $result->getStatusCode();
+        $this->handleResponse($result);
+
+        return true;
     }
 }
