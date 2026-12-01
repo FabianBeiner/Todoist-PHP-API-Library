@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace FabianBeiner\Todoist\Tests\Integration;
 
-use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\Attributes\Group;
 use GuzzleHttp\Psr7\Uri;
 

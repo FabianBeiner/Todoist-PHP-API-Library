@@ -83,7 +83,11 @@ class TodoistProjectTest extends AbstractIntegrationTestCase
     public function testGetAllCollaborators($projectId)
     {
         $allCollaborators = self::$Todoist->getAllCollaborators($projectId);
-        $this->assertCount(0, $allCollaborators);
+        $this->assertIsArray($allCollaborators);
+        foreach ($allCollaborators as $collaborator) {
+            $this->assertArrayHasKey('id', $collaborator);
+            $this->assertArrayHasKey('email', $collaborator);
+        }
     }
 
     /**

@@ -90,7 +90,11 @@ trait TodoistHelpers
 
         do {
             $data = $this->handleResponse($this->get($path, ['query' => $query]));
-            $results = array_merge($results, $data['results'] ?? []);
+            $page = $data['results'] ?? [];
+            if (! is_array($page)) {
+                throw new TodoistException('The API returned a malformed "results" field.');
+            }
+            $results = array_merge($results, $page);
             $cursor = $data['next_cursor'] ?? null;
 
             if ($cursor !== null) {

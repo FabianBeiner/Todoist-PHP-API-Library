@@ -13,8 +13,8 @@ use PHPUnit\Framework\Attributes\Group;
 #[Group('integration')]
 class TodoistCommentTest extends AbstractIntegrationTestCase
 {
-    private array $createdProjects = [];
-    private array $createdTasks    = [];
+    private static array $createdProjects = [];
+    private static array $createdTasks    = [];
 
     /**
      * @throws \FabianBeiner\Todoist\TodoistException
@@ -27,7 +27,7 @@ class TodoistCommentTest extends AbstractIntegrationTestCase
         $createTask = self::$Todoist->createTask(self::$testName);
         $this->assertArrayHasKey('id', $createTask);
         $this->assertEquals(self::$testName, $createTask['content']);
-        $this->createdTasks[] = $createTask['id'];
+        self::$createdTasks[] = $createTask['id'];
 
         $createComment = self::$Todoist->createCommentForTask($createTask['id'], self::$testName);
         $this->assertArrayHasKey('id', $createComment);
@@ -46,7 +46,7 @@ class TodoistCommentTest extends AbstractIntegrationTestCase
         $createTask = self::$Todoist->createTask(self::$testName);
         $this->assertArrayHasKey('id', $createTask);
         $this->assertEquals(self::$testName, $createTask['content']);
-        $this->createdTasks[] = $createTask['id'];
+        self::$createdTasks[] = $createTask['id'];
 
         $createComment = self::$Todoist->createCommentForTask($createTask['id'], self::$testName);
         $this->assertArrayHasKey('id', $createComment);
@@ -67,7 +67,7 @@ class TodoistCommentTest extends AbstractIntegrationTestCase
         $createProject = self::$Todoist->createProject(self::$testName);
         $this->assertArrayHasKey('id', $createProject);
         $this->assertEquals(self::$testName, $createProject['name']);
-        $this->createdProjects[] = $createProject['id'];
+        self::$createdProjects[] = $createProject['id'];
 
         $createComment = self::$Todoist->createCommentForProject($createProject['id'], self::$testName);
         $this->assertArrayHasKey('id', $createComment);
@@ -124,19 +124,21 @@ class TodoistCommentTest extends AbstractIntegrationTestCase
     }
 
     /**
+     * Cleanup after the class so dependent tests keep their task/project alive.
+     *
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
      * @return void
      */
-    protected function tearDown(): void
+    public static function tearDownAfterClass(): void
     {
-        if (count($this->createdTasks)) {
-            foreach ($this->createdTasks as $taskId) {
+        if (count(self::$createdTasks)) {
+            foreach (self::$createdTasks as $taskId) {
                 self::$Todoist->deleteTask($taskId);
             }
         }
-        if (count($this->createdProjects)) {
-            foreach ($this->createdProjects as $projectId) {
+        if (count(self::$createdProjects)) {
+            foreach (self::$createdProjects as $projectId) {
                 self::$Todoist->deleteProject($projectId);
             }
         }

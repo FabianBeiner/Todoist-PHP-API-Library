@@ -23,7 +23,7 @@ trait TodoistProjectsTrait
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
-     * @return array|bool An array containing all active user projects, or false on failure.
+     * @return array|bool An array containing all active user projects.
      */
     public function getAllProjects(): bool|array
     {
@@ -35,13 +35,14 @@ trait TodoistProjectsTrait
      *
      * @param string $projectName        The name of the new project.
      * @param array  $optionalParameters Optional parameters, see
-     *                                   https://developer.todoist.com/api/v1/
+     *                                   https://developer.todoist.com/api/v1/ and the
+     *                                   create/update body table in docs/MIGRATION-3.0.md.
      *
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Exception
      *
-     * @return array|bool An array containing the values of the new project, or false on failure.
+     * @return array|bool An array containing the values of the new project, or false if the name is empty.
      */
     public function createProject(string $projectName, array $optionalParameters = []): bool|array
     {
@@ -66,7 +67,7 @@ trait TodoistProjectsTrait
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
-     * @return array|bool An array containing the project data related to the given id, or false on failure.
+     * @return array|bool An array containing the project data related to the given id, or false if the ID is invalid.
      */
     public function getProject(string $projectId): bool|array
     {
@@ -83,12 +84,16 @@ trait TodoistProjectsTrait
     /**
      * Updates the project for the given ID.
      *
-     * @param string $projectId The ID of the project.
+     * @param string $projectId          The ID of the project.
+     * @param array  $optionalParameters Optional parameters, see
+     *                                   https://developer.todoist.com/api/v1/ and the
+     *                                   create/update body table in docs/MIGRATION-3.0.md.
      *
+     * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Exception
      *
-     * @return array|bool True on success, false on failure.
+     * @return array|bool An array containing the updated project, or false if the ID is invalid.
      */
     public function updateProject(string $projectId, array $optionalParameters = []): bool|array
     {
@@ -107,9 +112,10 @@ trait TodoistProjectsTrait
      *
      * @param string $projectId The ID of the project.
      *
+     * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
-     * @return bool True on success, false on failure.
+     * @return bool True on success, false if the ID is invalid.
      */
     public function deleteProject(string $projectId): bool
     {
@@ -133,7 +139,7 @@ trait TodoistProjectsTrait
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
-     * @return array|bool An array containing all collaborators of a shared project.
+     * @return array|bool An array containing all collaborators of a shared project, or false if the ID is invalid.
      */
     public function getAllCollaborators(string $projectId): bool|array
     {

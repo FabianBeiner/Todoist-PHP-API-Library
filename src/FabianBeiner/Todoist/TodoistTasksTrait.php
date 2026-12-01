@@ -26,7 +26,7 @@ trait TodoistTasksTrait
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
-     * @return array|bool Returns an array containing all user active tasks, or false on failure.
+     * @return array|bool Returns an array containing all matching tasks.
      */
     public function getAllTasks(array $optionalParameters = []): bool|array
     {
@@ -62,13 +62,14 @@ trait TodoistTasksTrait
      *
      * @param string $content            The content of the task.
      * @param array  $optionalParameters Possibility to add non-required parameters, see
-     *                                   https://developer.todoist.com/api/v1/
+     *                                   https://developer.todoist.com/api/v1/ and the
+     *                                   create/update body table in docs/MIGRATION-3.0.md.
      *
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Exception
      *
-     * @return array|bool An array containing the values of the new task, or false on failure.
+     * @return array|bool An array containing the values of the new task, or false if the content is empty.
      */
     public function createTask(string $content, array $optionalParameters = []): bool|array
     {
@@ -96,7 +97,7 @@ trait TodoistTasksTrait
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
-     * @return array|bool An array containing the task data related to the given id, or false on failure.
+     * @return array|bool An array containing the task data related to the given id, or false if the ID is invalid.
      */
     public function getTask(string $taskId): bool|array
     {
@@ -115,12 +116,14 @@ trait TodoistTasksTrait
      *
      * @param string $taskId             The ID of the task.
      * @param array  $optionalParameters Possibility to add non-required parameters, see
-     *                                   https://developer.todoist.com/api/v1/
+     *                                   https://developer.todoist.com/api/v1/ and the
+     *                                   create/update body table in docs/MIGRATION-3.0.md.
      *
+     * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Exception
      *
-     * @return array|bool True on success, false on failure.
+     * @return array|bool An array containing the updated task, or false if the ID is invalid.
      */
     public function updateTask(string $taskId, array $optionalParameters = []): bool|array
     {
@@ -144,9 +147,10 @@ trait TodoistTasksTrait
      *
      * @param string $taskId The ID of the task.
      *
+     * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
-     * @return bool True on success, false on failure.
+     * @return bool True on success, false if the ID is invalid.
      */
     public function closeTask(string $taskId): bool
     {
@@ -167,9 +171,10 @@ trait TodoistTasksTrait
      *
      * @param string $taskId The ID of the task.
      *
+     * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
-     * @return bool True on success, false on failure.
+     * @return bool True on success, false if the ID is invalid.
      */
     public function reopenTask(string $taskId): bool
     {
@@ -190,9 +195,10 @@ trait TodoistTasksTrait
      *
      * @param string $taskId The ID of the task.
      *
+     * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      *
-     * @return bool True on success, false on failure.
+     * @return bool True on success, false if the ID is invalid.
      */
     public function deleteTask(string $taskId): bool
     {
