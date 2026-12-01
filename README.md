@@ -1,13 +1,18 @@
-[![CI](https://github.com/FabianBeiner/Todoist-PHP-API-Library/actions/workflows/ci.yml/badge.svg)](https://github.com/FabianBeiner/Todoist-PHP-API-Library/actions/workflows/ci.yml) ![GitHub tag (latest by date)](https://img.shields.io/github/v/tag/FabianBeiner/Todoist-PHP-API-Library?style=flat-square) [![GitHub stars](https://img.shields.io/github/stars/FabianBeiner/Todoist-PHP-API-Library?style=flat-square)](https://github.com/FabianBeiner/Todoist-PHP-API-Library/stargazers) [![GitHub forks](https://img.shields.io/github/forks/FabianBeiner/Todoist-PHP-API-Library?style=flat-square)](https://github.com/FabianBeiner/Todoist-PHP-API-Library/network) [![GitHub issues](https://img.shields.io/github/issues/FabianBeiner/Todoist-PHP-API-Library?style=flat-square)](https://github.com/FabianBeiner/Todoist-PHP-API-Library/issues) [![GitHub license](https://img.shields.io/github/license/FabianBeiner/Todoist-PHP-API-Library?style=flat-square)](https://github.com/FabianBeiner/Todoist-PHP-API-Library/blob/main/LICENSE)
+[![CI](https://github.com/FabianBeiner/Todoist-PHP-API-Library/actions/workflows/ci.yml/badge.svg)](https://github.com/FabianBeiner/Todoist-PHP-API-Library/actions/workflows/ci.yml) ![GitHub tag (latest by date)](https://img.shields.io/github/v/tag/FabianBeiner/Todoist-PHP-API-Library?style=flat-square) [![Packagist Version](https://img.shields.io/packagist/v/fabian-beiner/todoist-php-api-library?style=flat-square)](https://packagist.org/packages/fabian-beiner/todoist-php-api-library) [![GitHub stars](https://img.shields.io/github/stars/FabianBeiner/Todoist-PHP-API-Library?style=flat-square)](https://github.com/FabianBeiner/Todoist-PHP-API-Library/stargazers) [![GitHub issues](https://img.shields.io/github/issues/FabianBeiner/Todoist-PHP-API-Library?style=flat-square)](https://github.com/FabianBeiner/Todoist-PHP-API-Library/issues) [![GitHub license](https://img.shields.io/github/license/FabianBeiner/Todoist-PHP-API-Library?style=flat-square)](https://github.com/FabianBeiner/Todoist-PHP-API-Library/blob/main/LICENSE)
 
 # PHP Client for Todoist
 
-**This repository contains a PHP client library that provides a native interface to the official [Todoist API (v1)](https://developer.todoist.com/api/v1/).**
+**A PHP client library that provides a native interface to the official [Todoist API (v1)](https://developer.todoist.com/api/v1/).**
+
+- Tasks, projects, sections, comments, and labels
+- Automatic cursor pagination: every `getAll*` method returns one flat array
+- Full pass-through of API v1 parameters, including task filters
+- Non-2xx responses throw `FabianBeiner\Todoist\TodoistException`
 
 ## Requirements
 
-- [PHP](https://php.net/): >=8.2
-- [Guzzle](https://github.com/guzzle/guzzle): ^7.15.2
+- [PHP](https://php.net/) >= 8.2 with `ext-json`
+- [Guzzle](https://github.com/guzzle/guzzle) ^7.15.2 (installed automatically by Composer)
 
 ## Installation
 
@@ -27,11 +32,52 @@ require __DIR__ . '/vendor/autoload.php';
 
 ## Usage
 
+Create a client with your API token:
+
 ```php
-$Todoist = new FabianBeiner\Todoist\TodoistClient('YOUR_API_TOKEN');
+use FabianBeiner\Todoist\TodoistClient;
+
+$todoist = new TodoistClient('YOUR_API_TOKEN');
 ```
 
-[Please look at the Wiki of this project.](https://github.com/FabianBeiner/Todoist-PHP-API-Library/wiki) It contains a list of all available methods and related usage examples.
+Create a task. Optional parameters follow the [API v1 body fields](https://developer.todoist.com/api/v1/); the [migration guide](docs/MIGRATION-3.0.md) lists the supported create and update fields.
+
+```php
+$task = $todoist->createTask('Buy milk', [
+    'project_id' => '1234567890',
+    'due_string' => 'tomorrow',
+]);
+```
+
+The `getAll*` methods follow pagination for you and return a flat array:
+
+```php
+$tasks = $todoist->getAllTasks(['project_id' => '1234567890']);
+
+foreach ($tasks as $task) {
+    echo $task['content'] . PHP_EOL;
+}
+```
+
+Filter tasks with the API v1 filter syntax:
+
+```php
+$overdue = $todoist->getAllTasks(['filter' => 'overdue', 'lang' => 'en']);
+```
+
+Non-2xx responses throw a `TodoistException`:
+
+```php
+use FabianBeiner\Todoist\TodoistException;
+
+try {
+    $todoist->getTask('does-not-exist');
+} catch (TodoistException $e) {
+    echo $e->getMessage(); // "Resource not found"
+}
+```
+
+Please look at the [Wiki](https://github.com/FabianBeiner/Todoist-PHP-API-Library/wiki) for the full method reference and more examples.
 
 ## Migrating from 2.x
 
@@ -43,17 +89,38 @@ Version 3.0 uses the unified Todoist API v1. The REST API v2 is no longer used. 
 
 If the link doesn’t work, open the [Todoist web app](https://app.todoist.com/app/), click on your profile image/icon, select “Settings,” then “Integrations.”
 
-## Changelog
+## Testing
 
-👉 [CHANGELOG.md](https://github.com/FabianBeiner/Todoist-PHP-API-Library/blob/main/CHANGELOG.md)
+```shell
+composer install
+composer test
+```
+
+The default suite runs offline. Live integration tests are opt-in and use a real Todoist account:
+
+```shell
+TODOIST_TOKEN=... TODOIST_INTEGRATION=1 vendor/bin/phpunit --group integration
+```
+
+Set `TODOIST_SHARED_LABEL` as well to run the shared-label test. Use a test account: the suite creates and deletes real tasks, projects, sections, comments, and labels.
 
 ## Contributing
 
-I’d be happy if you contributed to this library. Please follow the existing coding style and use proper comments in your commit message. Thanks! 🙇
+Contributions are welcome. Before opening a pull request:
+
+1. Run `vendor/bin/phpunit --exclude-group integration` and `vendor/bin/php-cs-fixer fix --dry-run`.
+2. Follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+3. Keep commit messages meaningful and focused.
+
+Thanks! 🙇
+
+## Changelog
+
+👉 [CHANGELOG.md](CHANGELOG.md)
 
 ## License
 
-👉 [LICENSE](https://github.com/FabianBeiner/Todoist-PHP-API-Library/blob/main/LICENSE)
+👉 [LICENSE](LICENSE)
 
 ## Disclaimer
 

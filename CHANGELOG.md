@@ -1,7 +1,9 @@
 # Changelog
+
 All notable changes to this project get documented in this file. _Unless I forget it. Sorry._
 
 ## 3.0.0 - 2026-12-01
+
 ### Breaking Changes
 - Migrated to the Todoist API v1; the REST API v2 is no longer used.
 - Response field names changed to the API v1 names. See [docs/MIGRATION-3.0.md](docs/MIGRATION-3.0.md).
@@ -22,6 +24,10 @@ All notable changes to this project get documented in this file. _Unless I forge
 - Base URI is now `https://api.todoist.com/api/v1/`.
 - Guzzle `^7.15.2`, PHPUnit `^11.5`, PHP 8.2+.
 - Offline unit tests, opt-in integration tests, and GitHub Actions CI.
+
+### Fixed
+- Malformed list responses (non-array `results`) throw `TodoistException` instead of a `TypeError`.
+- Mixed-case language codes (`pt_BR`, `zh_CN`, `zh_TW`) are preserved; unknown codes fall back to `en`.
 
 ### Removed
 - REST v2 parameter allowlists.

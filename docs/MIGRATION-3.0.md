@@ -2,6 +2,23 @@
 
 Version 3.0.0 moves this library from the retired Todoist REST API v2 to the unified Todoist API v1. The public method set stays the same, but many response field names, list return shapes, and error semantics changed.
 
+## Contents
+
+- [Requirements](#requirements)
+- [Base URI and authentication](#base-uri-and-authentication)
+- [Response field names](#response-field-names)
+- [Create and update body differences](#create-and-update-body-differences)
+- [List methods and pagination](#list-methods-and-pagination)
+- [Errors](#errors)
+- [Removed fields](#removed-fields)
+- [Projects, folders, workspaces, and archived resources](#projects-folders-workspaces-and-archived-resources)
+- [Constructor language](#constructor-language)
+- [`updateSection`](#updatesection)
+- [Creating comments](#creating-comments)
+- [`getAllTasks` filters](#getalltasks-filters)
+- [Migration checklist](#migration-checklist)
+- [Links](#links)
+
 ## Requirements
 
 - PHP >= 8.2
@@ -51,7 +68,7 @@ All IDs are strings. The tables below list the fields that changed.
 | `name`, `color`, `is_favorite`, `view_style`, `parent_id`, `id`, `is_shared` | same | |
 | — | `icon`, `creator_uid`, `created_at`, `is_archived`, `is_deleted`, `is_frozen`, `updated_at`, `description`, `public_key`, `access`, `role`, `default_order`, `default_order_key`, `can_assign_tasks`, `can_comment`, `is_collapsed`, `order_key`, `folder_id`, `workspace_id`, `status` | new |
 
-Project endpoints return either a personal project or a workspace project. Folders and workspaces are new API v1 concepts and are not exposed by this library.
+Project endpoints return either a personal project or a workspace project.
 
 ### Sections (`SectionSyncView`)
 
@@ -169,16 +186,6 @@ $tasks = $Todoist->getAllTasks([
 ```
 
 In filter mode only `filter` and `lang` are supported; other parameters throw `InvalidArgumentException`. Without `filter`, `getAllTasks()` passes through all other parameters (for example `project_id`, `section_id`, `parent_id`, `label`, and `ids`) and ignores `lang`.
-
-## Task URLs
-
-The API v1 migration notes document this task URL:
-
-```text
-https://app.todoist.com/app/task/<id>
-```
-
-There is no documented project URL pattern in the API v1 notes, so this guide does not prescribe one.
 
 ## Migration checklist
 
