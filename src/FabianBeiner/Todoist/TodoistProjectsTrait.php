@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Todoist-PHP-API-Library
  * A PHP client library that provides a native interface to the official Todoist REST API.
@@ -47,7 +48,7 @@ trait TodoistProjectsTrait
      */
     public function createProject(string $projectName, array $optionalParameters = []): bool|array
     {
-        if ( ! strlen($projectName)) {
+        if (! strlen($projectName)) {
             return false;
         }
 
@@ -80,7 +81,7 @@ trait TodoistProjectsTrait
      */
     public function getProject(string $projectId): bool|array
     {
-        if ( ! $this->validateId($projectId)) {
+        if (! $this->validateId($projectId)) {
             return false;
         }
 
@@ -102,7 +103,7 @@ trait TodoistProjectsTrait
      */
     public function updateProject(string $projectId, array $optionalParameters = []): bool|array
     {
-        if ( ! $this->validateId($projectId)) {
+        if (! $this->validateId($projectId)) {
             return false;
         }
 
@@ -134,7 +135,7 @@ trait TodoistProjectsTrait
      */
     public function deleteProject(string $projectId): bool
     {
-        if ( ! $this->validateId($projectId)) {
+        if (! $this->validateId($projectId)) {
             return false;
         }
 
@@ -156,7 +157,7 @@ trait TodoistProjectsTrait
      */
     public function getAllCollaborators(string $projectId): bool|array
     {
-        if ( ! $this->validateId($projectId)) {
+        if (! $this->validateId($projectId)) {
             return false;
         }
 

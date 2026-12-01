@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Todoist-PHP-API-Library
  * A PHP client library that provides a native interface to the official Todoist REST API.
@@ -57,7 +58,7 @@ trait TodoistTasksTrait
      */
     public function createTask(string $content, array $optionalParameters = []): bool|array
     {
-        if ( ! strlen($content)) {
+        if (! strlen($content)) {
             return false;
         }
 
@@ -100,7 +101,7 @@ trait TodoistTasksTrait
      */
     public function getTask(string $taskId): bool|array
     {
-        if ( ! $this->validateId($taskId)) {
+        if (! $this->validateId($taskId)) {
             return false;
         }
 
@@ -124,7 +125,7 @@ trait TodoistTasksTrait
      */
     public function updateTask(string $taskId, array $optionalParameters = []): bool|array
     {
-        if ( ! $this->validateId($taskId)) {
+        if (! $this->validateId($taskId)) {
             return false;
         }
 
@@ -161,7 +162,7 @@ trait TodoistTasksTrait
      */
     public function closeTask(string $taskId): bool
     {
-        if ( ! $this->validateId($taskId)) {
+        if (! $this->validateId($taskId)) {
             return false;
         }
 
@@ -182,7 +183,7 @@ trait TodoistTasksTrait
      */
     public function reopenTask(string $taskId): bool
     {
-        if ( ! $this->validateId($taskId)) {
+        if (! $this->validateId($taskId)) {
             return false;
         }
 
@@ -203,7 +204,7 @@ trait TodoistTasksTrait
      */
     public function deleteTask(string $taskId): bool
     {
-        if ( ! $this->validateId($taskId)) {
+        if (! $this->validateId($taskId)) {
             return false;
         }
 

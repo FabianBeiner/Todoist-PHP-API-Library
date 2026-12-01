@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Todoist-PHP-API-Library
  * A PHP client library that provides a native interface to the official Todoist REST API.
@@ -28,7 +29,7 @@ trait TodoistSectionsTrait
      */
     public function getAllSections(?string $projectId = null): bool|array
     {
-        if ( ! $this->validateId($projectId)) {
+        if (! $this->validateId($projectId)) {
             /** @var object $result Result of the GET request. */
             $result = $this->get('sections');
         } else {
@@ -55,7 +56,7 @@ trait TodoistSectionsTrait
      */
     public function createSection(string $sectionName, string $projectId, array $optionalParameters = []): bool|array
     {
-        if ( ! strlen($sectionName) || ! $this->validateId($projectId)) {
+        if (! strlen($sectionName) || ! $this->validateId($projectId)) {
             return false;
         }
 
@@ -87,7 +88,7 @@ trait TodoistSectionsTrait
      */
     public function getSection(string $sectionId): bool|array
     {
-        if ( ! $this->validateId($sectionId)) {
+        if (! $this->validateId($sectionId)) {
             return false;
         }
 
@@ -110,7 +111,7 @@ trait TodoistSectionsTrait
      */
     public function updateSection(string $sectionId, string $newSectionName): bool|array
     {
-        if ( ! strlen($newSectionName) || ! $this->validateId($sectionId)) {
+        if (! strlen($newSectionName) || ! $this->validateId($sectionId)) {
             return false;
         }
 
@@ -133,7 +134,7 @@ trait TodoistSectionsTrait
      */
     public function deleteSection(string $sectionId): bool
     {
-        if ( ! $this->validateId($sectionId)) {
+        if (! $this->validateId($sectionId)) {
             return false;
         }
 
