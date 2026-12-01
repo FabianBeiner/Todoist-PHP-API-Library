@@ -84,9 +84,12 @@ class TodoistClient extends GuzzleClient
             throw new TodoistException('The provided API token is invalid.');
         }
 
-        $languageCode = strtolower(trim($languageCode));
-        if (in_array($languageCode, $this->validLanguages)) {
-            $this->defaultInputLanguage = $languageCode;
+        $languageCode = trim($languageCode);
+        foreach ($this->validLanguages as $validLanguage) {
+            if (strcasecmp($validLanguage, $languageCode) === 0) {
+                $this->defaultInputLanguage = $validLanguage;
+                break;
+            }
         }
 
         $defaults = [

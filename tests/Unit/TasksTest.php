@@ -138,6 +138,22 @@ final class TasksTest extends AbstractUnitTestCase
         $this->assertSame('fr', $body['due_lang']);
     }
 
+    #[DataProvider('mixedCaseLanguages')]
+    public function testCreateTaskPreservesMixedCaseLanguage(string $language): void
+    {
+        $this->queue(new Response(200, [], '{"id":"t1"}'));
+
+        $this->createClient($language)->createTask('x', ['due_string' => 'tomorrow']);
+
+        $body = json_decode((string) $this->lastRequest()->getBody(), true);
+        $this->assertSame($language, $body['due_lang']);
+    }
+
+    public static function mixedCaseLanguages(): array
+    {
+        return [['pt_BR'], ['zh_CN'], ['zh_TW']];
+    }
+
     public function testUpdateTaskPassesChildOrderAndDuration(): void
     {
         $this->queue(new Response(200, [], '{"id":"t1"}'));

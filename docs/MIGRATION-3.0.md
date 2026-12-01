@@ -79,6 +79,19 @@ Project endpoints return either a personal project or a workspace project. Folde
 
 Shared labels are a paginated list of strings. Collaborators keep `id`, `name`, and `email` and are paginated.
 
+## Create and update body differences
+
+| Method | Create body | Update body |
+| --- | --- | --- |
+| Tasks | `content` (required); `order`; `description`, `project_id`, `section_id`, `parent_id`, `labels`, `priority`, `due_*`, `assignee_id`, `duration`, `duration_unit`, `deadline_date` | `child_order`; `content`, `description`, `labels`, `priority`, `due_*`, `assignee_id`, `duration`, `duration_unit`, `deadline_date` |
+| Projects | `name` (required); `parent_id`; `description`, `color`, `icon`, `is_favorite`, `view_style`, `workspace_id` | `child_order`, `description`, `color`, `icon`, `is_favorite`, `view_style`, `folder_id`; `parent_id` is not in the update body |
+| Sections | `name`, `project_id` (required); `order`; `description` | `section_order`; `description` |
+| Labels | `name` (required); `order`, `color`, `is_favorite` | `name`, `order`, `color`, `is_favorite` |
+| Comments | `content` (required); `task_id` or `project_id` (required); `attachment`, `uids_to_notify` | `content` only |
+| Shared labels | `name` and `new_name` for rename; `name` for remove | — |
+
+Pass the fields you need through the optional parameter array. Required values win.
+
 ## List methods and pagination
 
 `getAll*` methods now request `limit=200` and follow `next_cursor` until all pages are fetched. They return a flat array, never the API’s `{results, next_cursor}` envelope.
@@ -172,7 +185,7 @@ There is no documented project URL pattern in the API v1 notes, so this guide do
 1. Require PHP 8.2+ and `fabian-beiner/todoist-php-api-library:^3.0`.
 2. Replace response field accesses using the tables above.
 3. Remove `false` checks from bool-returning methods and catch `TodoistException` instead.
-4. Use `child_order` / `section_order` where you used `order`.
+4. Use `child_order`/`section_order` for updates; keep `order` for task and section creates. See the body table above.
 5. Replace `url` usage with the documented task URL pattern or your own stored URL.
 6. Move filter calls to `getAllTasks(['filter' => ...])`.
 7. Check custom code that depends on comment `task_id`/`project_id`.
