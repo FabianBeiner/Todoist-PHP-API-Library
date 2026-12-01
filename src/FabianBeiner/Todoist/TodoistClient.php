@@ -34,7 +34,7 @@ class TodoistClient extends GuzzleClient
     /**
      * @var string URL of the Todoist REST API.
      */
-    protected string $restApiUrl = 'https://api.todoist.com/rest/v2/';
+    protected string $restApiUrl = 'https://api.todoist.com/api/v1/';
 
     /**
      * @var string 2-letter code that specifies the language for due_string parameters.
@@ -80,7 +80,7 @@ class TodoistClient extends GuzzleClient
     public function __construct(string $apiToken, string $languageCode = 'en', array $guzzleConf = [])
     {
         $apiToken = trim($apiToken);
-        if (40 !== strlen($apiToken)) {
+        if ($apiToken === '') {
             throw new TodoistException('The provided API token is invalid.');
         }
 
