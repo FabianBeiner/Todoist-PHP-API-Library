@@ -2,7 +2,7 @@
 
 /**
  * Todoist-PHP-API-Library
- * A PHP client library that provides a native interface to the official Todoist REST API.
+ * A PHP client library that provides a native interface to the official Todoist API.
  *
  * @author  Fabian Beiner <fb@fabianbeiner.de>
  * @license https://opensource.org/licenses/MIT MIT
@@ -40,7 +40,7 @@ trait TodoistSectionsTrait
      * @param string $sectionName        The name of the section.
      * @param string $projectId          The project ID this section should belong to.
      * @param array  $optionalParameters Optional parameters, see
-     *                                   https://developer.todoist.com/rest/v2#create-a-new-section
+     *                                   https://developer.todoist.com/api/v1/
      *
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException

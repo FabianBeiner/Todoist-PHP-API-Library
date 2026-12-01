@@ -2,12 +2,12 @@
 
 /**
  * Todoist-PHP-API-Library
- * A PHP client library that provides a native interface to the official Todoist REST API.
+ * A PHP client library that provides a native interface to the official Todoist API.
  *
  * @author  Fabian Beiner <fb@fabianbeiner.de>
  * @license https://opensource.org/licenses/MIT MIT
  *
- * @version 2.0.1 <2022-12-20>
+ * @version 3.0.0 <2026-12-01>
  *
  * @see     https://github.com/FabianBeiner/Todoist-PHP-API-Library
  */
@@ -32,7 +32,7 @@ class TodoistClient extends GuzzleClient
     use TodoistTasksTrait;
 
     /**
-     * @var string URL of the Todoist REST API.
+     * @var string URL of the Todoist API.
      */
     protected string $restApiUrl = 'https://api.todoist.com/api/v1/';
 

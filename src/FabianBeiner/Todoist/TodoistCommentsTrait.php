@@ -2,7 +2,7 @@
 
 /**
  * Todoist-PHP-API-Library
- * A PHP client library that provides a native interface to the official Todoist REST API.
+ * A PHP client library that provides a native interface to the official Todoist API.
  *
  * @author  Fabian Beiner <fb@fabianbeiner.de>
  * @license https://opensource.org/licenses/MIT MIT

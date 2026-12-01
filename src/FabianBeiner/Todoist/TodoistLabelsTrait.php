@@ -2,7 +2,7 @@
 
 /**
  * Todoist-PHP-API-Library
- * A PHP client library that provides a native interface to the official Todoist REST API.
+ * A PHP client library that provides a native interface to the official Todoist API.
  *
  * @author  Fabian Beiner <fb@fabianbeiner.de>
  * @license https://opensource.org/licenses/MIT MIT
@@ -35,7 +35,7 @@ trait TodoistLabelsTrait
      *
      * @param string $labelName          The name of the label.
      * @param array  $optionalParameters Optional parameters, see
-     *                                   https://developer.todoist.com/rest/v2#create-a-new-personal-label
+     *                                   https://developer.todoist.com/api/v1/
      *
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
@@ -85,7 +85,7 @@ trait TodoistLabelsTrait
      *
      * @param string $labelId            The ID of the label.
      * @param array  $optionalParameters Optional parameters, see
-     *                                   https://developer.todoist.com/rest/v2#update-a-personal-label
+     *                                   https://developer.todoist.com/api/v1/
      *
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Exception

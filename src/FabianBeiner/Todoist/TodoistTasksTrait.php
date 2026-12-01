@@ -2,7 +2,7 @@
 
 /**
  * Todoist-PHP-API-Library
- * A PHP client library that provides a native interface to the official Todoist REST API.
+ * A PHP client library that provides a native interface to the official Todoist API.
  *
  * @author  Fabian Beiner <fb@fabianbeiner.de>
  * @license https://opensource.org/licenses/MIT MIT
@@ -21,7 +21,7 @@ trait TodoistTasksTrait
      * Get active tasks.
      *
      * @param array $optionalParameters Possibility to add non-required parameters, see
-     *                                  https://developer.todoist.com/rest/v2#get-active-tasks
+     *                                  https://developer.todoist.com/api/v1/
      *
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
@@ -62,7 +62,7 @@ trait TodoistTasksTrait
      *
      * @param string $content            The content of the task.
      * @param array  $optionalParameters Possibility to add non-required parameters, see
-     *                                   https://developer.todoist.com/rest/v2#create-a-new-task
+     *                                   https://developer.todoist.com/api/v1/
      *
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
@@ -115,7 +115,7 @@ trait TodoistTasksTrait
      *
      * @param string $taskId             The ID of the task.
      * @param array  $optionalParameters Possibility to add non-required parameters, see
-     *                                   https://developer.todoist.com/rest/v2#update-a-task
+     *                                   https://developer.todoist.com/api/v1/
      *
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Exception
