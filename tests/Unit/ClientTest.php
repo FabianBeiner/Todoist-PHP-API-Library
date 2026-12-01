@@ -35,4 +35,24 @@ final class ClientTest extends AbstractUnitTestCase
     {
         $this->assertInstanceOf(TodoistClient::class, $this->createClient());
     }
+
+    public function testTokenWithControlCharactersIsRejectedWithoutEchoingIt(): void
+    {
+        try {
+            new TodoistClient("abc\ndef");
+            $this->fail('Expected TodoistException.');
+        } catch (TodoistException $exception) {
+            $this->assertStringNotContainsString('abc', $exception->getMessage());
+        }
+    }
+
+    public function testCaseVariantAuthorizationHeaderIsOverridden(): void
+    {
+        $config = (new TodoistClient('test-token', 'en', [
+            'headers' => ['authorization' => 'Bearer injected'],
+        ]))->getConfig();
+
+        $this->assertArrayNotHasKey('authorization', $config['headers']);
+        $this->assertSame('Bearer test-token', $config['headers']['Authorization']);
+    }
 }

@@ -6,3 +6,8 @@
 phpunit.xml
 .env
 .env.local
+.env.*
+auth.json
+credentials.json
+*.pem
+*.key

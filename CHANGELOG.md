@@ -2,6 +2,19 @@
 
 Notable changes to the Todoist PHP client.
 
+## 3.0.1 - 2026-12-01
+
+### Changed
+
+- `TodoistException::getCode()` now carries the HTTP status for API error responses.
+
+### Fixed
+
+- Resource IDs are limited to URL-safe characters, so traversal-shaped IDs cannot re-target requests.
+- Upstream error text is stripped of control characters and capped at 300 bytes.
+- Tokens containing control characters are rejected without echoing them.
+- A non-string pagination cursor throws `TodoistException` instead of `TypeError`.
+
 ## 3.0.0 - 2026-12-01
 
 ### Breaking Changes
