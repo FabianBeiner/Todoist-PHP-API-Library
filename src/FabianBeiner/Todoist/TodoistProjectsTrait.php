@@ -27,10 +27,7 @@ trait TodoistProjectsTrait
      */
     public function getAllProjects(): bool|array
     {
-        /** @var object $result Result of the GET request. */
-        $result = $this->get('projects');
-
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->getAllPages('projects');
     }
 
     /**
@@ -52,21 +49,13 @@ trait TodoistProjectsTrait
             return false;
         }
 
-        // Only allow valid optional parameters.
-        $validParameters    = [
-            'color',
-            'parent_id',
-            'view_style',
-            'is_favorite',
-        ];
-        $filteredParameters = array_intersect_key($optionalParameters, array_flip($validParameters));
-
-        $postData = $this->preparePostData(array_merge(['name' => $projectName], $filteredParameters));
+        $data = $optionalParameters;
+        $data['name'] = $projectName;
 
         /** @var object $result Result of the POST request. */
-        $result = $this->post('projects', $postData);
+        $result = $this->post('projects', $this->preparePostData($data));
 
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->handleResponse($result);
     }
 
     /**
@@ -88,7 +77,7 @@ trait TodoistProjectsTrait
         /** @var object $result Result of the GET request. */
         $result = $this->get('projects/' . $projectId);
 
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->handleResponse($result);
     }
 
     /**
@@ -107,21 +96,10 @@ trait TodoistProjectsTrait
             return false;
         }
 
-        // Only allow valid optional parameters.
-        $validParameters    = [
-            'name',
-            'color',
-            'view_style',
-            'is_favorite',
-        ];
-        $filteredParameters = array_intersect_key($optionalParameters, array_flip($validParameters));
-
-        $postData = $this->preparePostData($filteredParameters);
-
         /** @var object $result Result of the POST request. */
-        $result = $this->post('projects/' . $projectId, $postData);
+        $result = $this->post('projects/' . $projectId, $this->preparePostData($optionalParameters));
 
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->handleResponse($result);
     }
 
     /**
@@ -142,7 +120,9 @@ trait TodoistProjectsTrait
         /** @var object $result Result of the DELETE request. */
         $result = $this->delete('projects/' . $projectId);
 
-        return 204 === $result->getStatusCode();
+        $this->handleResponse($result);
+
+        return true;
     }
 
     /**
@@ -161,9 +141,6 @@ trait TodoistProjectsTrait
             return false;
         }
 
-        /** @var object $result Result of the GET request. */
-        $result = $this->get('projects/' . $projectId . '/collaborators');
-
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->getAllPages('projects/' . $projectId . '/collaborators');
     }
 }
