@@ -61,16 +61,15 @@ trait TodoistCommentsTrait
     public function getAllComments(string $commentType, string $typeId): bool|array
     {
         $commentType = strtolower($commentType);
-        if (('project' !== $commentType && 'task' !== $commentType) || ! $this->validateId($typeId)) {
+        if (! in_array($commentType, ['task', 'project'], true)) {
+            throw new \InvalidArgumentException(sprintf('Invalid comment type "%s".', $commentType));
+        }
+
+        if (! $this->validateId($typeId)) {
             return false;
         }
 
-        $query = http_build_query([$commentType . '_id' => $typeId], '', '&', PHP_QUERY_RFC3986);
-
-        /** @var object $result Result of the GET request. */
-        $result = $this->get('comments?' . $query);
-
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->getAllPages('comments', [$commentType . '_id' => $typeId]);
     }
 
     /**
@@ -84,9 +83,9 @@ trait TodoistCommentsTrait
      *
      * @return array|bool An array containing the values of the new comment, or false on failure.
      */
-    public function createCommentForTask(string $taskId, string $comment): bool|array
+    public function createCommentForTask(string $taskId, string $comment, array $optionalParameters = []): bool|array
     {
-        return $this->createComment('task', $taskId, $comment);
+        return $this->createComment('task', $taskId, $comment, $optionalParameters);
     }
 
     /**
@@ -100,9 +99,9 @@ trait TodoistCommentsTrait
      *
      * @return array|bool An array containing the values of the new comment, or false on failure.
      */
-    public function createCommentForProject(string $projectId, string $comment): bool|array
+    public function createCommentForProject(string $projectId, string $comment, array $optionalParameters = []): bool|array
     {
-        return $this->createComment('project', $projectId, $comment);
+        return $this->createComment('project', $projectId, $comment, $optionalParameters);
     }
 
     /**
@@ -118,24 +117,26 @@ trait TodoistCommentsTrait
      *
      * @return array|bool An array containing the values of the new comment, or false on failure.
      */
-    public function createComment(string $commentType, string $typeId, string $comment): bool|array
+    public function createComment(string $commentType, string $typeId, string $comment, array $optionalParameters = []): bool|array
     {
         $commentType = strtolower($commentType);
-        if (('project' !== $commentType && 'task' !== $commentType) || ! $this->validateId($typeId) || ! strlen(
-            $comment
-        )) {
+        if (! in_array($commentType, ['task', 'project'], true)) {
+            throw new \InvalidArgumentException(sprintf('Invalid comment type "%s".', $commentType));
+        }
+
+        if (! $this->validateId($typeId) || ! strlen($comment)) {
             return false;
         }
 
-        $data = $this->preparePostData([
-            $commentType . '_id' => $typeId,
-            'content'            => $comment,
-        ]);
+        $data = $optionalParameters;
+        $data['content'] = $comment;
+        $data[$commentType . '_id'] = $typeId;
+        unset($data[$commentType === 'task' ? 'project_id' : 'task_id']);
 
         /** @var object $result Result of the POST request. */
-        $result = $this->post('comments', $data);
+        $result = $this->post('comments', $this->preparePostData($data));
 
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->handleResponse($result);
     }
 
     /**
@@ -157,7 +158,7 @@ trait TodoistCommentsTrait
         /** @var object $result Result of the GET request. */
         $result = $this->get('comments/' . $commentId);
 
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->handleResponse($result);
     }
 
     /**
@@ -166,7 +167,7 @@ trait TodoistCommentsTrait
      * @param string $commentId The ID of the comment.
      * @param string $content   The new content of the comment.
      *
-     * @throws \GuzzleHttp\Exception\GuzzleException*@throws \Exception*@throws \Exception
+     * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Exception
      *
      * @return array|bool True on success, false on failure.
@@ -177,12 +178,10 @@ trait TodoistCommentsTrait
             return false;
         }
 
-        $data = $this->preparePostData(['content' => $content]);
-
         /** @var object $result Result of the POST request. */
-        $result = $this->post('comments/' . $commentId, $data);
+        $result = $this->post('comments/' . $commentId, $this->preparePostData(['content' => $content]));
 
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->handleResponse($result);
     }
 
     /**
@@ -203,6 +202,8 @@ trait TodoistCommentsTrait
         /** @var object $result Result of the DELETE request. */
         $result = $this->delete('comments/' . $commentId);
 
-        return 204 === $result->getStatusCode();
+        $this->handleResponse($result);
+
+        return true;
     }
 }
