@@ -2,92 +2,79 @@
 
 # PHP Client for Todoist
 
-**A PHP client library that provides a native interface to the official [Todoist API (v1)](https://developer.todoist.com/api/v1/).**
+A PHP client for managing Todoist tasks, projects, sections, comments, and labels through Todoist API v1.
 
-- Tasks, projects, sections, comments, and labels
-- Automatic cursor pagination: every `getAll*` method returns one flat array
-- Full pass-through of API v1 parameters, including task filters
-- Non-2xx responses throw `FabianBeiner\Todoist\TodoistException`
+Upgrading from 2.x? See the [3.0 migration guide](docs/MIGRATION-3.0.md).
 
 ## Requirements
 
-- [PHP](https://php.net/) >= 8.2 with `ext-json`
-- [Guzzle](https://github.com/guzzle/guzzle) ^7.15.2 (installed automatically by Composer)
+- PHP 8.2 or newer with `ext-json`
+- [Composer](https://getcomposer.org/), which installs Guzzle `^7.15.2` with the library
 
-## Installation
+## Quick start
 
-The recommended way is using **[Composer](https://getcomposer.org/)**. If you don’t have Composer installed, follow the [installation instructions](https://getcomposer.org/doc/00-intro.md#installation-linux-unix-macos).
-
-Once you have installed Composer, execute the following command in your project root to install this library:
+Install the 3.x release from your project directory.
 
 ```shell
 composer require fabian-beiner/todoist-php-api-library:^3.0
 ```
 
-Finally, include the autoloader in your project:
+Copy your API token from **Settings → Integrations → Developer** in [Todoist](https://app.todoist.com/app/settings/integrations). Set it as `TODOIST_TOKEN` in the environment where you run PHP.
+
+Save this example as `quickstart.php` in your project directory. It creates a task in your Todoist inbox and prints its content and ID.
 
 ```php
-require __DIR__ . '/vendor/autoload.php';
-```
+<?php
 
-## Usage
-
-Create a client with your API token:
-
-```php
 use FabianBeiner\Todoist\TodoistClient;
 
-$todoist = new TodoistClient('YOUR_API_TOKEN');
+require __DIR__ . '/vendor/autoload.php';
+
+$token = getenv('TODOIST_TOKEN');
+if ($token === false || trim($token) === '') {
+    throw new RuntimeException('Set TODOIST_TOKEN before running this script.');
+}
+
+$todoist = new TodoistClient($token);
+$task = $todoist->createTask('Buy milk', ['due_string' => 'tomorrow']);
+
+echo $task['content'] . ' (' . $task['id'] . ')' . PHP_EOL;
 ```
 
-Create a task. Optional parameters follow the [API v1 body fields](https://developer.todoist.com/api/v1/); the [migration guide](docs/MIGRATION-3.0.md) lists the supported create and update fields.
-
-```php
-$task = $todoist->createTask('Buy milk', [
-    'project_id' => '1234567890',
-    'due_string' => 'tomorrow',
-]);
+```shell
+php quickstart.php
 ```
 
-The `getAll*` methods follow pagination for you and return a flat array:
+## Listing and filtering tasks
+
+The `getAll*` methods fetch every page automatically. A successful call returns a flat array.
 
 ```php
-$tasks = $todoist->getAllTasks(['project_id' => '1234567890']);
-
-foreach ($tasks as $task) {
+foreach ($todoist->getAllTasks() as $task) {
     echo $task['content'] . PHP_EOL;
 }
 ```
 
-Filter tasks with the API v1 filter syntax:
+Use `project_id` to list tasks in one project or `filter` for a Todoist search expression.
 
 ```php
 $overdue = $todoist->getAllTasks(['filter' => 'overdue', 'lang' => 'en']);
 ```
 
-Non-2xx responses throw a `TodoistException`:
+In filter mode, `lang` is the only supported extra filter parameter. The library handles `limit` and `cursor` itself.
 
-```php
-use FabianBeiner\Todoist\TodoistException;
+## Troubleshooting
 
-try {
-    $todoist->getTask('does-not-exist');
-} catch (TodoistException $e) {
-    echo $e->getMessage(); // "Resource not found"
-}
-```
+- If a request fails with HTTP `401` or `403`, check the API token and the account’s access to the resource.
+- With the default client configuration, HTTP errors throw `FabianBeiner\Todoist\TodoistException`. Methods that reject empty IDs or other required inputs can still return `false` before sending a request. See the [error handling examples](docs/MIGRATION-3.0.md#errors).
 
-Please look at the [Wiki](https://github.com/FabianBeiner/Todoist-PHP-API-Library/wiki) for the full method reference and more examples.
+## API reference
 
-## Migrating from 2.x
+Optional parameter arrays pass API v1 fields through to Todoist. Values supplied in required method arguments take precedence.
 
-Version 3.0 uses the unified Todoist API v1. The REST API v2 is no longer used. See [docs/MIGRATION-3.0.md](docs/MIGRATION-3.0.md) for the field mapping, pagination behavior, error handling, removed fields, and migration examples.
-
-## Obtain your API token
-
-[Click here](https://app.todoist.com/app/settings/integrations) to find your API token at the bottom of that page.
-
-If the link doesn’t work, open the [Todoist web app](https://app.todoist.com/app/), click on your profile image/icon, select “Settings,” then “Integrations.”
+- [Library methods and examples](https://github.com/FabianBeiner/Todoist-PHP-API-Library/wiki)
+- [Todoist API v1 reference](https://developer.todoist.com/api/v1/)
+- [Todoist OpenAPI specification (JSON)](https://developer.todoist.com/openapi.json)
 
 ## Testing
 
@@ -96,32 +83,21 @@ composer install
 composer test
 ```
 
-The default suite runs offline. Live integration tests are opt-in and use a real Todoist account:
+The unit tests run offline. To run the live integration suite, export `TODOIST_TOKEN` for a test account and opt in with `TODOIST_INTEGRATION=1`.
 
 ```shell
-TODOIST_TOKEN=... TODOIST_INTEGRATION=1 vendor/bin/phpunit --group integration
+TODOIST_INTEGRATION=1 vendor/bin/phpunit --group integration
 ```
 
-Set `TODOIST_SHARED_LABEL` as well to run the shared-label test. Use a test account: the suite creates and deletes real tasks, projects, sections, comments, and labels.
+Set `TODOIST_SHARED_LABEL` as well to run the shared-label test. The suite creates and deletes real tasks, projects, sections, comments, and labels.
 
 ## Contributing
 
-Contributions are welcome. Before opening a pull request:
+Before opening a pull request, run `vendor/bin/phpunit --exclude-group integration` and `vendor/bin/php-cs-fixer fix --dry-run --diff`. See the [Code of Conduct](CODE_OF_CONDUCT.md) and [contributors](CONTRIBUTORS.md).
 
-1. Run `vendor/bin/phpunit --exclude-group integration` and `vendor/bin/php-cs-fixer fix --dry-run`.
-2. Follow the [Code of Conduct](CODE_OF_CONDUCT.md).
-3. Keep commit messages meaningful and focused.
+## Changelog and license
 
-Thanks! 🙇
+- [Release history](CHANGELOG.md)
+- [MIT license](LICENSE)
 
-## Changelog
-
-👉 [CHANGELOG.md](CHANGELOG.md)
-
-## License
-
-👉 [LICENSE](LICENSE)
-
-## Disclaimer
-
-The project is not created by, affiliated with, or supported by Doist. 😢
+This is an independent community project.

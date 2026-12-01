@@ -1,6 +1,6 @@
 # Migrating to 3.0 (Todoist API v1)
 
-Version 3.0.0 moves this library from the retired Todoist REST API v2 to the unified Todoist API v1. The public method set stays the same, but many response field names, list return shapes, and error semantics changed.
+Version 3.0 moves the library from Todoist REST API v2 to Todoist API v1. Existing methods now use API v1 field names, fetch paginated results, and throw exceptions for HTTP errors.
 
 ## Contents
 
@@ -21,25 +21,27 @@ Version 3.0.0 moves this library from the retired Todoist REST API v2 to the uni
 
 ## Requirements
 
-- PHP >= 8.2
-- Guzzle ^7.15.2
-- `composer require fabian-beiner/todoist-php-api-library:^3.0`
+Use PHP 8.2 or newer with `ext-json`. Composer installs Guzzle `^7.15.2` as a dependency.
+
+```shell
+composer require fabian-beiner/todoist-php-api-library:^3.0
+```
 
 ## Base URI and authentication
 
-The client now uses `https://api.todoist.com/api/v1/`. You still create it the same way:
+The client uses `https://api.todoist.com/api/v1/`. Pass your API token as the first constructor argument.
 
 ```php
 use FabianBeiner\Todoist\TodoistClient;
 
-$Todoist = new TodoistClient('YOUR_API_TOKEN');
+$todoist = new TodoistClient('YOUR_API_TOKEN');
 ```
 
-The constructor accepts any non-empty token. The previous 40-character length check was removed.
+The constructor trims the token and rejects an empty value. Todoist validates the token when you send a request.
 
 ## Response field names
 
-All IDs are strings. The tables below list the fields that changed.
+Resource IDs are strings. Keep them as strings when storing or comparing them.
 
 ### Tasks (`ItemSyncView`)
 
@@ -52,7 +54,7 @@ All IDs are strings. The tables below list the fields that changed.
 | `assigner_id` | `assigned_by_uid` | string or null |
 | `comment_count` | `note_count` | integer |
 | `order` | `child_order` | integer; `order_key` is new |
-| `url` | — | removed; see task URLs below |
+| `url` | — | removed; see [Removed fields](#removed-fields) |
 | `id`, `project_id`, `section_id`, `parent_id`, `content`, `description`, `labels`, `priority`, `due`, `duration` | same | IDs are strings |
 | — | `user_id`, `is_collapsed`, `is_deleted`, `completed_at`, `completed_by_uid`, `updated_at`, `day_order`, `completed_count`, `postponed_count`, `deadline` | new |
 
@@ -101,45 +103,54 @@ Shared labels are a paginated list of strings. Collaborators keep `id`, `name`, 
 | Method | Create body | Update body |
 | --- | --- | --- |
 | Tasks | `content` (required); `order`; `description`, `project_id`, `section_id`, `parent_id`, `labels`, `priority`, `due_*`, `assignee_id`, `duration`, `duration_unit`, `deadline_date` | `child_order`; `content`, `description`, `labels`, `priority`, `due_*`, `assignee_id`, `duration`, `duration_unit`, `deadline_date` |
-| Projects | `name` (required); `parent_id`; `description`, `color`, `icon`, `is_favorite`, `view_style`, `workspace_id` | `child_order`, `description`, `color`, `icon`, `is_favorite`, `view_style`, `folder_id`; `parent_id` is not in the update body |
-| Sections | `name`, `project_id` (required); `order`; `description` | `section_order`; `description` |
+| Projects | `name` (required), `parent_id`, `description`, `color`, `icon`, `is_favorite`, `view_style`, `workspace_id` | `name`, `child_order`, `description`, `color`, `icon`, `is_favorite`, `view_style`, `folder_id` |
+| Sections | `name` and `project_id` (required), `order`, `description` | `name` (required by `updateSection()`), `section_order`, `description` |
 | Labels | `name` (required); `order`, `color`, `is_favorite` | `name`, `order`, `color`, `is_favorite` |
 | Comments | `content` (required); `task_id` or `project_id` (required); `attachment`, `uids_to_notify` | `content` only |
 | Shared labels | `name` and `new_name` for rename; `name` for remove | — |
 
-Pass the fields you need through the optional parameter array. Required values win.
+Pass optional fields in the parameter array. Values supplied in required method arguments take precedence. The table covers common migration fields. See the [API references](#links) for the full request schemas.
 
 ## List methods and pagination
 
-`getAll*` methods now request `limit=200` and follow `next_cursor` until all pages are fetched. They return a flat array, never the API’s `{results, next_cursor}` envelope.
+`getAll*` methods request `limit=200` and follow `next_cursor` until all pages are fetched. A successful call returns a flat array containing the combined results.
 
 Caller-supplied `limit` and `cursor` are ignored. There is no public pagination API; use the Todoist API directly if you need page-level control.
 
 ## Errors
 
-Non-2xx responses throw `FabianBeiner\Todoist\TodoistException`.
+With the default client configuration, non-2xx responses throw `FabianBeiner\Todoist\TodoistException`.
 
 - `400`: the API error message when present, otherwise `Bad request`.
 - `401` / `403`: invalid or insufficient token.
 - `402`: premium feature.
 - `404`: resource not found.
-- `429`: rate limit message; `Retry-After` is included when present. This is best-effort because the OpenAPI document only describes 429 on template/import endpoints.
+- `429`: rate limit message with `Retry-After` when present. The client leaves retry timing to the caller.
 - `500` / `502`: server errors.
 - Invalid JSON: `TodoistException`.
 
-The bool-returning methods (`delete*`, `closeTask`, `reopenTask`, `renameSharedLabels`, `removeSharedLabels`) return `true` on `204` and throw on HTTP errors. They no longer return `false` on HTTP errors.
+Keep `false` checks for local validation and catch `TodoistException` for HTTP failures. Methods such as `deleteTask()` return `false` for an empty ID before sending a request. Methods such as `renameSharedLabels()` do the same for an empty name. These operations return `true` after a successful response.
+
+```php
+use FabianBeiner\Todoist\TodoistException;
+
+try {
+    if ($todoist->deleteTask($taskId) === false) {
+        echo 'A task ID is required.' . PHP_EOL;
+    }
+} catch (TodoistException $e) {
+    echo $e->getMessage() . PHP_EOL;
+}
+```
 
 ## Removed fields
 
-- Tasks and projects no longer return `url`. For a task, the documented web URL is `https://app.todoist.com/app/task/<id>`. The API v1 notes do not document a project URL pattern, so no project URL is prescribed here.
-- Comments no longer return `task_id` or `project_id`. Use the task or project you queried.
-- The old order fields (`order`) were replaced by `child_order` (tasks/projects) and `section_order` (sections).
+- If your application uses the old task or project `url` field, build task links as `https://app.todoist.com/app/task/<id>` and use a URL stored by your application for project links.
+- For comments, keep the task or project ID from the request if your application needs it alongside the response.
 
 ## Projects, folders, workspaces, and archived resources
 
-`getAllProjects()` returns active personal and workspace projects. Folders and workspaces are new API v1 concepts and are not exposed by this library.
-
-`getAllProjects()` and `getAllSections()` return active resources. The API v1 endpoints for archived projects/sections and completed tasks are not exposed by this library; call them directly if you need them.
+`getAllProjects()` returns active personal and workspace projects. `getAllSections()` returns active sections. Use the Todoist API directly for archived projects or sections, completed tasks, or endpoints that manage folders and workspaces.
 
 ## Constructor language
 
@@ -155,7 +166,7 @@ Explicit `due_lang` and `lang` values win.
 `updateSection()` has a new optional third parameter:
 
 ```php
-$Todoist->updateSection($sectionId, 'New name', [
+$todoist->updateSection($sectionId, 'New name', [
     'section_order' => 2,
     'description' => 'Updated description',
 ]);
@@ -166,7 +177,7 @@ $Todoist->updateSection($sectionId, 'New name', [
 The three comment creation methods accept an optional parameter array:
 
 ```php
-$Todoist->createCommentForTask($taskId, 'Looks good', [
+$todoist->createCommentForTask($taskId, 'Looks good', [
     'uids_to_notify' => [123456],
     'attachment' => $attachment, // API v1 attachment object
 ]);
@@ -179,20 +190,20 @@ Required values (`content`, `task_id`, or `project_id`) win over the same keys i
 The old `filter` and `lang` query parameters moved to the API v1 `/tasks/filter` endpoint. The library routes them automatically:
 
 ```php
-$tasks = $Todoist->getAllTasks([
+$tasks = $todoist->getAllTasks([
     'filter' => 'today | overdue',
     'lang' => 'de',
 ]);
 ```
 
-In filter mode only `filter` and `lang` are supported; other parameters throw `InvalidArgumentException`. Without `filter`, `getAllTasks()` passes through all other parameters (for example `project_id`, `section_id`, `parent_id`, `label`, and `ids`) and ignores `lang`.
+In filter mode, pass `filter` and optionally `lang`. The client discards `limit` and `cursor` for pagination and throws `InvalidArgumentException` for other parameters. In list mode, it forwards resource selectors such as `project_id`, `section_id`, `parent_id`, `label`, and `ids`, and ignores `lang`.
 
 ## Migration checklist
 
 1. Require PHP 8.2+ and `fabian-beiner/todoist-php-api-library:^3.0`.
 2. Replace response field accesses using the tables above.
-3. Remove `false` checks from bool-returning methods and catch `TodoistException` instead.
-4. Use `child_order`/`section_order` for updates; keep `order` for task and section creates. See the body table above.
+3. Catch `TodoistException` for HTTP errors and keep `false` checks where a method can reject input locally.
+4. Use `child_order` for task and project updates and `section_order` for section updates. Keep `order` for task and section creation.
 5. Replace `url` usage with the documented task URL pattern or your own stored URL.
 6. Move filter calls to `getAllTasks(['filter' => ...])`.
 7. Check custom code that depends on comment `task_id`/`project_id`.
@@ -201,6 +212,6 @@ In filter mode only `filter` and `lang` are supported; other parameters throw `I
 ## Links
 
 - [Todoist API v1 documentation](https://developer.todoist.com/api/v1/)
-- [Todoist OpenAPI document](https://developer.todoist.com/openapi.json)
+- [Todoist OpenAPI specification (JSON)](https://developer.todoist.com/openapi.json)
 - [Issue #23: Migrate to Todoist API v1](https://github.com/FabianBeiner/Todoist-PHP-API-Library/issues/23)
 - [Changelog](../CHANGELOG.md)

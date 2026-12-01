@@ -1,36 +1,36 @@
 # Changelog
 
-All notable changes to this project get documented in this file. _Unless I forget it. Sorry._
+Notable changes to the Todoist PHP client.
 
 ## 3.0.0 - 2026-12-01
 
 ### Breaking Changes
-- Migrated to the Todoist API v1; the REST API v2 is no longer used.
-- Response field names changed to the API v1 names. See [docs/MIGRATION-3.0.md](docs/MIGRATION-3.0.md).
-- List methods now return flat arrays of all pages; caller-supplied `limit` and `cursor` are ignored.
-- Non-2xx responses throw `TodoistException`; bool-returning methods no longer return `false` on HTTP errors.
-- PHP 8.2+ is required. The constructor accepts any non-empty API token.
-- Removed task/project `url` fields and comment `task_id`/`project_id` fields.
+
+- Migrated to Todoist API v1. See the [migration guide](docs/MIGRATION-3.0.md) for renamed and removed response fields.
+- Successful list calls return a flat array containing every page. The client manages `limit` and `cursor`.
+- With the default configuration, HTTP errors throw `TodoistException`. Methods that reject input locally can still return `false`.
+- Requires PHP 8.2 or newer.
 
 ### Added
-- Full pass-through of API v1 optional parameters.
-- Optional parameter array for `updateSection`.
-- Optional parameter arrays for the three comment creation methods.
-- `filter` routing for `getAllTasks(['filter' => ...])`.
-- Constructor language defaults for `due_lang` and filter `lang`.
-- `429` handling with `Retry-After`.
+
+- Optional API v1 parameters for `updateSection()` and the three comment creation methods.
+- Support for the task filter endpoint through `getAllTasks(['filter' => ...])`.
+- The constructor’s language setting supplies defaults for `due_lang` and filter `lang`.
+- HTTP `429` errors include `Retry-After` when Todoist sends it.
 
 ### Changed
-- Base URI is now `https://api.todoist.com/api/v1/`.
-- Guzzle `^7.15.2`, PHPUnit `^11.5`, PHP 8.2+.
-- Offline unit tests, opt-in integration tests, and GitHub Actions CI.
+
+- Updated dependencies to Guzzle `^7.15.2` and PHPUnit `^11.5`.
+- Configured GitHub Actions to run the offline suite. Live integration tests are opt-in.
 
 ### Fixed
+
 - Malformed list responses (non-array `results`) throw `TodoistException` instead of a `TypeError`.
 - Mixed-case language codes (`pt_BR`, `zh_CN`, `zh_TW`) are preserved; unknown codes fall back to `en`.
 
 ### Removed
-- REST v2 parameter allowlists.
+
+- REST v2 parameter allowlists. Optional API v1 fields now pass through to Todoist.
 - The 40-character token check.
 - Travis CI, StyleCI, and Scrutinizer configuration.
 
@@ -72,7 +72,7 @@ All notable changes to this project get documented in this file. _Unless I forge
 
 ## 0.8.1 - 2019-11-28
 ### Fixed
-- There was a typo in the endpoint of the reopen method. 
+- There was a typo in the endpoint of the reopen method.
 ### Changed
 - Some coding style changes, updated *.md & Dot files etc.
 - Updated Composer packages.
