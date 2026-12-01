@@ -46,7 +46,7 @@ trait TodoistLabelsTrait
      */
     public function createLabel(string $labelName, array $optionalParameters = []): bool|array
     {
-        if (! strlen($labelName)) {
+        if (trim($labelName) === '') {
             return false;
         }
 
@@ -158,7 +158,7 @@ trait TodoistLabelsTrait
      */
     public function renameSharedLabels(string $sharedLabelName, string $newSharedLabelName): bool
     {
-        if (! strlen($sharedLabelName) || ! strlen($newSharedLabelName)) {
+        if (trim($sharedLabelName) === '' || trim($newSharedLabelName) === '') {
             return false;
         }
 
@@ -188,7 +188,7 @@ trait TodoistLabelsTrait
      */
     public function removeSharedLabels(string $sharedLabelName): bool
     {
-        if (! strlen($sharedLabelName)) {
+        if (trim($sharedLabelName) === '') {
             return false;
         }
 
