@@ -80,7 +80,7 @@ class TodoistClient extends GuzzleClient
     public function __construct(string $apiToken, string $languageCode = 'en', array $guzzleConf = [])
     {
         $apiToken = trim($apiToken);
-        if ($apiToken === '') {
+        if ($apiToken === '' || preg_match('/[\x00-\x1F\x7F]/', $apiToken) === 1) {
             throw new TodoistException('The provided API token is invalid.');
         }
 
@@ -102,6 +102,12 @@ class TodoistClient extends GuzzleClient
         ];
 
         $config                             = array_replace_recursive($defaults, $guzzleConf);
+        foreach (array_keys($config['headers']) as $headerName) {
+            if (strcasecmp((string) $headerName, 'Authorization') === 0) {
+                unset($config['headers'][$headerName]);
+            }
+        }
+
         $config['base_uri']                 = $this->restApiUrl;
         $config['headers']['Authorization'] = sprintf('Bearer %s', $apiToken);
 

@@ -32,6 +32,16 @@ final class HelpersTest extends AbstractUnitTestCase
         $this->createTestClient()->response(new Response(401));
     }
 
+    public function testHandleResponseSetsHttpStatusAsCode(): void
+    {
+        try {
+            $this->createTestClient()->response(new Response(401));
+            $this->fail('Expected TodoistException.');
+        } catch (TodoistException $exception) {
+            $this->assertSame(401, $exception->getCode());
+        }
+    }
+
     public function testHandleResponseThrowsFor402(): void
     {
         $this->expectException(TodoistException::class);
@@ -120,11 +130,67 @@ final class HelpersTest extends AbstractUnitTestCase
         $this->createTestClient()->pages('tasks');
     }
 
+    public function testGetAllPagesThrowsOnNonStringCursor(): void
+    {
+        $this->expectException(TodoistException::class);
+        $this->expectExceptionMessage('malformed pagination cursor');
+        $this->queue(new Response(200, [], '{"results":[],"next_cursor":["c1"]}'));
+        $this->createTestClient()->pages('tasks');
+    }
+
     public function testValidateIdRejectsNullAndEmpty(): void
     {
         $client = $this->createTestClient();
         $this->assertFalse($client->id(null));
         $this->assertFalse($client->id(''));
         $this->assertTrue($client->id('id'));
+    }
+
+    public function testValidateIdRejectsTraversalAndQueryPayloads(): void
+    {
+        $client = $this->createTestClient();
+
+        foreach ([
+            '123/../../projects/555',
+            '1/../../tasks/2',
+            '..',
+            '123?foo=bar',
+            'a#b',
+            'a%2Fb',
+            'a b',
+        ] as $payload) {
+            $this->assertFalse($client->id($payload), $payload);
+        }
+
+        $this->assertTrue($client->id('6X7rM8997g5x8m9'));
+        $this->assertTrue($client->id('task_id-1'));
+    }
+
+    public function testHandleResponseNeutralizesUpstreamErrorText(): void
+    {
+        try {
+            $this->createTestClient()->response(new Response(400, [], json_encode([
+                'error' => "bad\nline\x1b[31mRED\x00end",
+            ])));
+            $this->fail('Expected TodoistException.');
+        } catch (TodoistException $exception) {
+            $message = $exception->getMessage();
+            $this->assertStringContainsString('bad', $message);
+            $this->assertStringNotContainsString("\n", $message);
+            $this->assertStringNotContainsString("\x1b", $message);
+            $this->assertStringNotContainsString("\x00", $message);
+        }
+    }
+
+    public function testHandleResponseCapsUpstreamErrorText(): void
+    {
+        try {
+            $this->createTestClient()->response(new Response(400, [], json_encode([
+                'error' => str_repeat('a', 100000),
+            ])));
+            $this->fail('Expected TodoistException.');
+        } catch (TodoistException $exception) {
+            $this->assertLessThanOrEqual(303, strlen($exception->getMessage()));
+        }
     }
 }

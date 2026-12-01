@@ -49,27 +49,27 @@ trait TodoistHelpers
 
         switch ($statusCode) {
             case 400:
-                throw new TodoistException($error ?? 'Bad request');
+                throw new TodoistException($error ?? 'Bad request', $statusCode);
             case 401:
             case 403:
-                throw new TodoistException('Unable to access the API. Is the API token valid?');
+                throw new TodoistException('Unable to access the API. Is the API token valid?', $statusCode);
             case 402:
-                throw new TodoistException('A non-premium user used a premium-only feature.');
+                throw new TodoistException('A non-premium user used a premium-only feature.', $statusCode);
             case 404:
-                throw new TodoistException('Resource not found');
+                throw new TodoistException('Resource not found', $statusCode);
             case 429:
                 $retryAfter = $response->getHeaderLine('Retry-After');
                 $message = $error ?? 'Rate limit exceeded';
                 if ($retryAfter !== '') {
                     $message .= sprintf(' Retry after %s seconds.', $retryAfter);
                 }
-                throw new TodoistException($message);
+                throw new TodoistException($message, $statusCode);
             case 500:
-                throw new TodoistException('An Internal Server Error occurred at Todoists end.');
+                throw new TodoistException('An Internal Server Error occurred at Todoists end.', $statusCode);
             case 502:
-                throw new TodoistException('An Internal Server Error occurred at Todoists end (Bad Gateway).');
+                throw new TodoistException('An Internal Server Error occurred at Todoists end (Bad Gateway).', $statusCode);
             default:
-                throw new TodoistException(sprintf('Unexpected API response (HTTP %d).', $statusCode));
+                throw new TodoistException(sprintf('Unexpected API response (HTTP %d).', $statusCode), $statusCode);
         }
     }
 
@@ -97,6 +97,10 @@ trait TodoistHelpers
             $results = array_merge($results, $page);
             $cursor = $data['next_cursor'] ?? null;
 
+            if ($cursor !== null && !is_string($cursor)) {
+                throw new TodoistException('The API returned a malformed pagination cursor.');
+            }
+
             if ($cursor !== null) {
                 if (isset($seenCursors[$cursor])) {
                     throw new TodoistException('The API returned a repeated pagination cursor.');
@@ -121,9 +125,16 @@ trait TodoistHelpers
         }
 
         foreach (['error', 'message'] as $key) {
-            if (isset($data[$key]) && is_string($data[$key]) && $data[$key] !== '') {
-                return $data[$key];
+            if (!isset($data[$key]) || !is_string($data[$key])) {
+                continue;
             }
+
+            $value = trim(preg_replace('/[\x00-\x1F\x7F]+/', ' ', $data[$key]));
+            if ($value === '') {
+                continue;
+            }
+
+            return strlen($value) > 300 ? substr($value, 0, 300) . '...' : $value;
         }
 
         return null;
@@ -154,7 +165,7 @@ trait TodoistHelpers
     }
 
     /**
-     * Validates an ID that is not empty.
+     * Validates a non-empty URL-safe ID.
      *
      * @param string|null $validateId The ID to be validated.
      *
@@ -162,6 +173,7 @@ trait TodoistHelpers
      */
     final protected function validateId(?string $validateId): bool
     {
-        return $validateId !== null && $validateId !== '';
+        return $validateId !== null
+            && preg_match('/\A[A-Za-z0-9_-]+\z/', $validateId) === 1;
     }
 }

@@ -186,6 +186,12 @@ final class TasksTest extends AbstractUnitTestCase
         $this->assertSame('de', $body['due_lang']);
     }
 
+    public function testDeleteTaskRejectsTraversalIdWithoutSending(): void
+    {
+        $this->assertFalse($this->createClient()->deleteTask('123/../../projects/555'));
+        $this->assertCount(0, $this->history);
+    }
+
     #[DataProvider('boolMethods')]
     public function testBoolMethodsReturnTrueOn204(string $method): void
     {
