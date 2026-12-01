@@ -2,12 +2,16 @@
 
 declare(strict_types=1);
 
-namespace FabianBeiner\Todoist\Tests\FabianBeiner\Todoist;
+namespace FabianBeiner\Todoist\Tests\Integration;
+
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Class TodoistTaskTest.
  */
-class TodoistTaskTest extends AbstractTodoistTestCase
+#[Group('integration')]
+class TodoistTaskTest extends AbstractIntegrationTestCase
 {
     /**
      * @throws \FabianBeiner\Todoist\TodoistException
@@ -26,13 +30,13 @@ class TodoistTaskTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateTask
      *
      * @param $taskId
      *
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateTask')]
     public function testGetTask($taskId)
     {
         $task = self::$Todoist->getTask($taskId);
@@ -55,12 +59,12 @@ class TodoistTaskTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateTask
      *
      * @param $taskId
      *
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateTask')]
     public function testUpdateTask($taskId)
     {
         $taskNewContent = self::$testName . '-Renamed';
@@ -71,12 +75,12 @@ class TodoistTaskTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateTask
      *
      * @param $taskId
      *
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateTask')]
     public function testCloseTask($taskId)
     {
         $success = self::$Todoist->closeTask($taskId);
@@ -84,12 +88,12 @@ class TodoistTaskTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateTask
      *
      * @param $taskId
      *
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateTask')]
     public function testReopenTask($taskId)
     {
         $success = self::$Todoist->reopenTask($taskId);
@@ -97,12 +101,12 @@ class TodoistTaskTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateTask
      *
      * @param $taskId
      *
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateTask')]
     public function testDeleteTask($taskId)
     {
         $success = self::$Todoist->deleteTask($taskId);

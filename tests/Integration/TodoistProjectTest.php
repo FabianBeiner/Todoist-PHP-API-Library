@@ -2,12 +2,16 @@
 
 declare(strict_types=1);
 
-namespace FabianBeiner\Todoist\Tests\FabianBeiner\Todoist;
+namespace FabianBeiner\Todoist\Tests\Integration;
+
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Class TodoistProjectTest.
  */
-class TodoistProjectTest extends AbstractTodoistTestCase
+#[Group('integration')]
+class TodoistProjectTest extends AbstractIntegrationTestCase
 {
     /**
      * @throws \FabianBeiner\Todoist\TodoistException
@@ -26,13 +30,13 @@ class TodoistProjectTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateProject
      *
      * @param $projectId
      *
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateProject')]
     public function testGetProject($projectId)
     {
         $project = self::$Todoist->getProject($projectId);
@@ -53,12 +57,12 @@ class TodoistProjectTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateProject
      *
      * @param $projectId
      *
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateProject')]
     public function testUpdateProject($projectId)
     {
         $projectNewName = self::$testName . '-Renamed';
@@ -69,13 +73,13 @@ class TodoistProjectTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateProject
      *
      * @param $projectId
      *
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \FabianBeiner\Todoist\TodoistException
      */
+    #[Depends('testCreateProject')]
     public function testGetAllCollaborators($projectId)
     {
         $allCollaborators = self::$Todoist->getAllCollaborators($projectId);
@@ -83,12 +87,12 @@ class TodoistProjectTest extends AbstractTodoistTestCase
     }
 
     /**
-     * @depends testCreateProject
      *
      * @param $projectId
      *
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
+    #[Depends('testCreateProject')]
     public function testDeleteProject($projectId)
     {
         $success = self::$Todoist->deleteProject($projectId);
