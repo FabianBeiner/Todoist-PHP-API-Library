@@ -1,0 +1,122 @@
+<?php
+
+declare(strict_types=1);
+
+namespace FabianBeiner\Todoist\Tests\Unit;
+
+use FabianBeiner\Todoist\TodoistException;
+use GuzzleHttp\Psr7\Response;
+
+final class HelpersTest extends AbstractUnitTestCase
+{
+    public function testHandleResponseDecodes200(): void
+    {
+        $this->assertSame(['id' => '1'], $this->createTestClient()->response(new Response(200, [], '{"id":"1"}')));
+    }
+
+    public function testHandleResponseReturnsEmptyArrayFor204(): void
+    {
+        $this->assertSame([], $this->createTestClient()->response(new Response(204)));
+    }
+
+    public function testHandleResponseThrowsFor400WithApiMessage(): void
+    {
+        $this->expectException(TodoistException::class);
+        $this->expectExceptionMessage('bad request');
+        $this->createTestClient()->response(new Response(400, [], '{"error":"bad request"}'));
+    }
+
+    public function testHandleResponseThrowsFor401(): void
+    {
+        $this->expectException(TodoistException::class);
+        $this->createTestClient()->response(new Response(401));
+    }
+
+    public function testHandleResponseThrowsFor402(): void
+    {
+        $this->expectException(TodoistException::class);
+        $this->createTestClient()->response(new Response(402));
+    }
+
+    public function testHandleResponseThrowsFor403(): void
+    {
+        $this->expectException(TodoistException::class);
+        $this->createTestClient()->response(new Response(403));
+    }
+
+    public function testHandleResponseThrowsFor404(): void
+    {
+        $this->expectException(TodoistException::class);
+        $this->expectExceptionMessage('Resource not found');
+        $this->createTestClient()->response(new Response(404));
+    }
+
+    public function testHandleResponseThrowsFor429WithRetryAfter(): void
+    {
+        $this->expectException(TodoistException::class);
+        $this->expectExceptionMessage('60');
+        $this->createTestClient()->response(new Response(429, ['Retry-After' => '60'], '{"error":"rate limited"}'));
+    }
+
+    public function testHandleResponseThrowsFor500(): void
+    {
+        $this->expectException(TodoistException::class);
+        $this->createTestClient()->response(new Response(500));
+    }
+
+    public function testHandleResponseThrowsFor502(): void
+    {
+        $this->expectException(TodoistException::class);
+        $this->createTestClient()->response(new Response(502));
+    }
+
+    public function testHandleResponseThrowsForInvalidJson(): void
+    {
+        $this->expectException(TodoistException::class);
+        $this->createTestClient()->response(new Response(200, [], '{not json'));
+    }
+
+    public function testGetAllPagesFollowsCursor(): void
+    {
+        $this->queue(
+            new Response(200, [], '{"results":[{"id":"1"}],"next_cursor":"c1"}'),
+            new Response(200, [], '{"results":[{"id":"2"}],"next_cursor":null}')
+        );
+
+        $result = $this->createTestClient()->pages('tasks', ['project_id' => 'p']);
+
+        $this->assertSame(['1', '2'], array_column($result, 'id'));
+        $first = $this->queryOf($this->history[0]['request']);
+        $second = $this->queryOf($this->history[1]['request']);
+        $this->assertSame('p', $first['project_id']);
+        $this->assertSame('200', $first['limit']);
+        $this->assertSame('c1', $second['cursor']);
+        $this->assertSame('p', $second['project_id']);
+    }
+
+    public function testGetAllPagesStopsOnNullCursor(): void
+    {
+        $this->queue(new Response(200, [], '{"results":[],"next_cursor":null}'));
+
+        $this->assertSame([], $this->createTestClient()->pages('labels'));
+        $this->assertCount(1, $this->history);
+    }
+
+    public function testGetAllPagesThrowsOnRepeatedCursor(): void
+    {
+        $this->expectException(TodoistException::class);
+        $this->queue(
+            new Response(200, [], '{"results":[],"next_cursor":"c1"}'),
+            new Response(200, [], '{"results":[],"next_cursor":"c1"}')
+        );
+        $this->createTestClient()->pages('tasks');
+    }
+
+    public function testValidateIdRejectsNullAndEmpty(): void
+    {
+        $client = $this->createTestClient();
+        $this->assertFalse($client->id(null));
+        $this->assertFalse($client->id(''));
+        $this->assertTrue($client->id('id'));
+    }
+}

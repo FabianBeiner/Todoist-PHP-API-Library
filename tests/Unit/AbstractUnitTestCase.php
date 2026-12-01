@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace FabianBeiner\Todoist\Tests\Unit;
 
+use FabianBeiner\Todoist\Tests\Support\TestTodoistClient;
 use FabianBeiner\Todoist\TodoistClient;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
@@ -24,12 +25,17 @@ abstract class AbstractUnitTestCase extends TestCase
         $this->history = [];
     }
 
-    protected function createClient(string $language = 'en'): TodoistClient
+    protected function createTestClient(string $language = 'en'): TestTodoistClient
     {
         $stack = HandlerStack::create($this->mock);
         $stack->push(Middleware::history($this->history));
 
-        return new TodoistClient('test-token', $language, ['handler' => $stack]);
+        return new TestTodoistClient('test-token', $language, ['handler' => $stack]);
+    }
+
+    protected function createClient(string $language = 'en'): TodoistClient
+    {
+        return $this->createTestClient($language);
     }
 
     protected function queue(Response ...$responses): void
