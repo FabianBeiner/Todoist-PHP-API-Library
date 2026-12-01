@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Todoist-PHP-API-Library
  * A PHP client library that provides a native interface to the official Todoist REST API.
@@ -149,7 +150,7 @@ trait TodoistCommentsTrait
      */
     public function getComment(string $commentId): bool|array
     {
-        if ( ! $this->validateId($commentId)) {
+        if (! $this->validateId($commentId)) {
             return false;
         }
 
@@ -172,7 +173,7 @@ trait TodoistCommentsTrait
      */
     public function updateComment(string $commentId, string $content): bool|array
     {
-        if ( ! strlen($content) || ! $this->validateId($commentId)) {
+        if (! strlen($content) || ! $this->validateId($commentId)) {
             return false;
         }
 
@@ -195,7 +196,7 @@ trait TodoistCommentsTrait
      */
     public function deleteComment(string $commentId): bool
     {
-        if ( ! $this->validateId($commentId)) {
+        if (! $this->validateId($commentId)) {
             return false;
         }
 

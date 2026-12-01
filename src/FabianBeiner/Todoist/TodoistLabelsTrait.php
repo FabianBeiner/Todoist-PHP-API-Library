@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Todoist-PHP-API-Library
  * A PHP client library that provides a native interface to the official Todoist REST API.
@@ -47,7 +48,7 @@ trait TodoistLabelsTrait
      */
     public function createLabel(string $labelName, array $optionalParameters = []): bool|array
     {
-        if ( ! strlen($labelName)) {
+        if (! strlen($labelName)) {
             return false;
         }
 
@@ -79,7 +80,7 @@ trait TodoistLabelsTrait
      */
     public function getLabel(string $labelId): bool|array
     {
-        if ( ! $this->validateId($labelId)) {
+        if (! $this->validateId($labelId)) {
             return false;
         }
 
@@ -103,7 +104,7 @@ trait TodoistLabelsTrait
      */
     public function updateLabel(string $labelId, array $optionalParameters = []): bool|array
     {
-        if ( ! $this->validateId($labelId)) {
+        if (! $this->validateId($labelId)) {
             return false;
         }
 
@@ -135,7 +136,7 @@ trait TodoistLabelsTrait
      */
     public function deleteLabel(string $labelId): bool
     {
-        if ( ! $this->validateId($labelId)) {
+        if (! $this->validateId($labelId)) {
             return false;
         }
 
@@ -174,7 +175,7 @@ trait TodoistLabelsTrait
      */
     public function renameSharedLabels(string $sharedLabelName, string $newSharedLabelName): bool
     {
-        if ( ! strlen($sharedLabelName) || ! strlen($newSharedLabelName)) {
+        if (! strlen($sharedLabelName) || ! strlen($newSharedLabelName)) {
             return false;
         }
 
@@ -201,7 +202,7 @@ trait TodoistLabelsTrait
      */
     public function removeSharedLabels(string $sharedLabelName): bool
     {
-        if ( ! strlen($sharedLabelName)) {
+        if (! strlen($sharedLabelName)) {
             return false;
         }
 
