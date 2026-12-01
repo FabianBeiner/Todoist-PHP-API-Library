@@ -29,15 +29,9 @@ trait TodoistSectionsTrait
      */
     public function getAllSections(?string $projectId = null): bool|array
     {
-        if (! $this->validateId($projectId)) {
-            /** @var object $result Result of the GET request. */
-            $result = $this->get('sections');
-        } else {
-            /** @var object $result Result of the GET request. */
-            $result = $this->get('sections?project_id=' . $projectId);
-        }
+        $query = ($projectId === null || $projectId === '') ? [] : ['project_id' => $projectId];
 
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->getAllPages('sections', $query);
     }
 
     /**
@@ -60,20 +54,14 @@ trait TodoistSectionsTrait
             return false;
         }
 
-        // Only allow valid optional parameters.
-        $validParameters    = [
-            'order',
-        ];
-        $filteredParameters = array_intersect_key($optionalParameters, array_flip($validParameters));
-
-        $postData = $this->preparePostData(
-            array_merge(['name' => $sectionName, 'project_id' => $projectId], $filteredParameters)
-        );
+        $data = $optionalParameters;
+        $data['name'] = $sectionName;
+        $data['project_id'] = $projectId;
 
         /** @var object $result Result of the POST request. */
-        $result = $this->post('sections', $postData);
+        $result = $this->post('sections', $this->preparePostData($data));
 
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->handleResponse($result);
     }
 
     /**
@@ -95,32 +83,34 @@ trait TodoistSectionsTrait
         /** @var object $result Result of the GET request. */
         $result = $this->get('sections/' . $sectionId);
 
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->handleResponse($result);
     }
 
     /**
      * Updates the section for the given ID.
      *
-     * @param string $sectionId      The ID of the section.
-     * @param string $newSectionName The new name of the section.
+     * @param string $sectionId         The ID of the section.
+     * @param string $newSectionName    The new name of the section.
+     * @param array  $optionalParameters Optional parameters for the update.
      *
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Exception
      *
      * @return array|bool True on success, false on failure.
      */
-    public function updateSection(string $sectionId, string $newSectionName): bool|array
+    public function updateSection(string $sectionId, string $newSectionName, array $optionalParameters = []): bool|array
     {
         if (! strlen($newSectionName) || ! $this->validateId($sectionId)) {
             return false;
         }
 
-        $postData = $this->preparePostData(['name' => $newSectionName]);
+        $data = $optionalParameters;
+        $data['name'] = $newSectionName;
 
         /** @var object $result Result of the POST request. */
-        $result = $this->post('sections/' . $sectionId, $postData);
+        $result = $this->post('sections/' . $sectionId, $this->preparePostData($data));
 
-        return $this->handleResponse($result->getStatusCode(), $result->getBody()->getContents());
+        return $this->handleResponse($result);
     }
 
     /**
@@ -141,6 +131,8 @@ trait TodoistSectionsTrait
         /** @var object $result Result of the DELETE request. */
         $result = $this->delete('sections/' . $sectionId);
 
-        return 204 === $result->getStatusCode();
+        $this->handleResponse($result);
+
+        return true;
     }
 }
