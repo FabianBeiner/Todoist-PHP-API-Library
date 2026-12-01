@@ -1,6 +1,33 @@
 # Changelog
 All notable changes to this project get documented in this file. _Unless I forget it. Sorry._
 
+## 3.0.0 - 2026-12-01
+### Breaking Changes
+- Migrated to the Todoist API v1; the REST API v2 is no longer used.
+- Response field names changed to the API v1 names. See [docs/MIGRATION-3.0.md](docs/MIGRATION-3.0.md).
+- List methods now return flat arrays of all pages; caller-supplied `limit` and `cursor` are ignored.
+- Non-2xx responses throw `TodoistException`; bool-returning methods no longer return `false` on HTTP errors.
+- PHP 8.2+ is required. The constructor accepts any non-empty API token.
+- Removed task/project `url` fields and comment `task_id`/`project_id` fields.
+
+### Added
+- Full pass-through of API v1 optional parameters.
+- Optional parameter array for `updateSection`.
+- Optional parameter arrays for the three comment creation methods.
+- `filter` routing for `getAllTasks(['filter' => ...])`.
+- Constructor language defaults for `due_lang` and filter `lang`.
+- `429` handling with `Retry-After`.
+
+### Changed
+- Base URI is now `https://api.todoist.com/api/v1/`.
+- Guzzle `^7.15.2`, PHPUnit `^11.5`, PHP 8.2+.
+- Offline unit tests, opt-in integration tests, and GitHub Actions CI.
+
+### Removed
+- REST v2 parameter allowlists.
+- The 40-character token check.
+- Travis CI, StyleCI, and Scrutinizer configuration.
+
 ## 2.0.1 - 2022-12-20
 ### Changed
 - Fixed `getAllSections` to use `projectId` correctly. _(Thanks, @GoldcarrotYamil)_

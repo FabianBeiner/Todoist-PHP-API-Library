@@ -2,7 +2,7 @@
 
 /**
  * Todoist-PHP-API-Library
- * A PHP client library that provides a native interface to the official Todoist REST API.
+ * A PHP client library that provides a native interface to the official Todoist API.
  *
  * @author  Fabian Beiner <fb@fabianbeiner.de>
  * @license https://opensource.org/licenses/MIT MIT
@@ -35,7 +35,7 @@ trait TodoistProjectsTrait
      *
      * @param string $projectName        The name of the new project.
      * @param array  $optionalParameters Optional parameters, see
-     *                                   https://developer.todoist.com/rest/v2#create-a-new-project
+     *                                   https://developer.todoist.com/api/v1/
      *
      * @throws \FabianBeiner\Todoist\TodoistException
      * @throws \GuzzleHttp\Exception\GuzzleException
